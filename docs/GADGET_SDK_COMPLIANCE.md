@@ -45,3 +45,23 @@ The technical audit behind it is in `docs/FOUNDATION_GADGET_SDK.md`.
 4. If Meta changes the SDK terms or availability, the honest status in
    `docs/PLATFORM_SUPPORT.md` is updated and the integration degrades to
    Explore Mode — the rest of the product is unaffected.
+
+## Re-verification — FINAL GATE (2026-12-01)
+
+The Token Terms were re-read live from gadgets.muse.ai/sdk-terms on
+2026-12-01. Posture confirmed:
+
+- **No Token is embedded or distributed.** Section 2 restricts embedding a
+  Token in devices shared with others; Muse Studio V embeds nothing — the
+  app contains no token, credential or connection. Each user installs the
+  official SDK and pairs **their own** account on **their own** machine.
+- **No account sharing, no circumvention**, nothing that enables
+  functionality Meta disabled; the integration is optional and the app is
+  fully functional without it (Explore Mode).
+- The project is independent and non-commercial; nothing in the app, repo
+  or website suggests Meta endorsement (explicit disclaimers in all three).
+- **Residual question, stated openly:** the terms call the SDK "not a
+  developer platform". Distributing our own code (MIT) is separate from
+  authorisation to use the integration; we therefore ask the Gadget SDK
+  team for guidance directly in the official community post that presents
+  the project, rather than assuming an answer.
