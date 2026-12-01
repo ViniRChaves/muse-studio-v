@@ -8,7 +8,7 @@
 
 Uma IDE desktop independente e de código aberto, com integração experimental à Muse, memória de projeto, fluxos de trabalho agênticos e ferramentas criativas.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-6.2.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![testes](https://img.shields.io/badge/testes-47%20arquivos%20verdes-1D9E57) ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-F0F0F2)
+![versão](https://img.shields.io/badge/vers%C3%A3o-6.2.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![testes](https://img.shields.io/badge/testes-48%20arquivos%20verdes-1D9E57) ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-F0F0F2)
 
 </div>
 
@@ -97,7 +97,7 @@ Os instaladores e pacotes são construídos pela CI a cada release — baixe-os 
 |---|---|
 | Windows 10/11 (x64) | `Muse-Studio-V-Windows-Setup.exe` (instalador) · `Muse-Studio-V-Windows-Portable.zip` |
 | macOS (Apple Silicon) | `Muse-Studio-V-macOS-arm64.dmg` · `.zip` |
-| macOS (Intel) | `Muse-Studio-V-macOS-x64.dmg` · `.zip` |
+| macOS (Intel) | `Muse-Studio-V-macOS-x64.dmg` · `.zip` *(compilação ainda na fila da CI — será anexada à release v6.2.0 quando estiver pronta)* |
 | Linux (x64) | `Muse-Studio-V-Linux-x86_64.AppImage` · `Muse-Studio-V-Linux-amd64.deb` · `Muse-Studio-V-Linux-x86_64.tar.gz` |
 
 Estado honesto (detalhes em [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md)): o Windows é a plataforma validada; as compilações para macOS e Linux são experimentais. As compilações **não são assinadas**: o SmartScreen do Windows e o Gatekeeper do macOS avisam na primeira execução. Os seus dados vivem na pasta de dados da app de cada sistema (`%APPDATA%\muse-studio` no Windows) — **as atualizações nunca os apagam**.
@@ -151,7 +151,7 @@ A lista completa está em **Ajuda → Atalhos de teclado** dentro da app; os ata
 cd src && npm test
 ```
 
-**47 arquivos de testes** automatizados (núcleo, Guardian, Time Machine, ponte, segredos/exportação, PTY, i18n, contraste medido, contratos de interface e de privacidade, auditoria adversarial), todos verdes, mais um **E2E real** dos 20 fluxos principais conduzido por CDP contra a aplicação verdadeira — incluindo uma tarefa real à Muse com alteração de arquivo verificada (`docs/FOUNDATION_QUALITY_LAB.md`, harness em `src/tests/ql/`). A classificação honesta das suítes (contrato vs comportamental vs medição, simulado vs real) está nesse documento.
+**48 arquivos de testes** automatizados (núcleo, Guardian, Time Machine, ponte, segredos/exportação, PTY, i18n, contraste medido, contratos de interface e de privacidade, auditoria adversarial), todos verdes, mais um **E2E real** dos 20 fluxos principais conduzido por CDP contra a aplicação verdadeira — incluindo uma tarefa real à Muse com alteração de arquivo verificada (`docs/FOUNDATION_QUALITY_LAB.md`, harness em `src/tests/ql/`). A classificação honesta das suítes (contrato vs comportamental vs medição, simulado vs real) está nesse documento.
 
 ## Estrutura do repositório
 
