@@ -82,7 +82,7 @@ finishes. All builds are unsigned (declared everywhere it matters).
 - macOS Intel assets: waiting on GitHub's macos-13 queue (automatic when it
   runs).
 - Website demo video as a separate file: not produced; the site carries
-  the product trailer and the interactive showcase, and a full-page capture
-  from audit cycle 1 is in the press kit.
+  the product trailer and the interactive showcase; a full-page capture
+  from audit cycle 1 is kept with the audit records.
 - Community/social launch: **not part of this mission** (by the brief) —
   readiness is declared below for the separate launch mission.
