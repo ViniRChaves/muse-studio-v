@@ -48,5 +48,18 @@ eq('eol win', P.lineEnding('win32'), '\r\n');
 eq('musegadget win = wsl', P.musegadgetMode('win32'), 'wsl');
 eq('musegadget linux = native', P.musegadgetMode('linux'), 'native');
 eq('musegadget mac = unknown', P.musegadgetMode('darwin'), 'unknown');
+// Regressao CRLF (CI Windows): SKILL.md com \r\n tem de fazer parse.
+const fs = require('fs'), os = require('os');
+const SK = require('../core/skills');
+const sd = fs.mkdtempSync(P.pathFor('linux').join(os.tmpdir(), 'pr1-sk-'));
+fs.mkdirSync(P.pathFor('linux').join(sd, 'demo'), { recursive: true });
+fs.writeFileSync(P.pathFor('linux').join(sd, 'demo', 'SKILL.md'), '---\r\nname: Demo\r\ndescription: Skill de demonstracao\r\npermissions: ler ficheiros\r\ncategory: dados\r\ndependencies: pixel-art\r\n---\r\nCorpo.\r\n');
+fs.mkdirSync(P.pathFor('linux').join(sd, 'pixel-art'), { recursive: true });
+fs.writeFileSync(P.pathFor('linux').join(sd, 'pixel-art', 'SKILL.md'), '---\r\nname: Pixel\r\ndescription: Arte pixel\r\npermissions: ler ficheiros\r\ncategory: arte\r\n---\r\nCorpo.\r\n');
+const skl = SK.listSkills(sd);
+eq('skills CRLF: 2 skills listadas', skl.length, 2);
+eq('skills CRLF: categoria lida', skl[0] && skl[0].category, 'dados');
+ok('skills CRLF: dependencias lidas', !!skl[0] && skl[0].dependencies.includes('pixel-art'));
+eq('skills CRLF: validacao ok', SK.validateSkill(sd, 'demo').ok, true);
 console.log('RESULTADO PR1: ' + pass + ' PASS, ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

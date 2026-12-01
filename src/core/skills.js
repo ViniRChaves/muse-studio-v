@@ -7,8 +7,12 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 function parseSkillMd(content) {
-  const m = String(content).match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!m) return { meta: {}, body: String(content).trim() };
+  // Normalizar CRLF: um SKILL.md gravado/editado no Windows (ou checkout
+  // com autocrlf) nao pode perder o manifesto — regressao detetada pela
+  // CI windows-2022 (PUBLIC READY sec. 4).
+  const text = String(content).replace(/\r\n/g, '\n');
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) return { meta: {}, body: text.trim() };
   const meta = {};
   for (const line of m[1].split('\n')) { const kv = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/); if (kv) meta[kv[1]] = kv[2].trim(); }
   return { meta, body: m[2].trim() };
