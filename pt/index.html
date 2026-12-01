@@ -17,7 +17,7 @@
 <meta name="twitter:title" content="Muse Studio V — Build beyond the editor.">
 <meta name="twitter:description" content="Um workspace independente para a era agêntica.">
 <meta name="twitter:image" content="https://vinirchaves.github.io/muse-studio-v/assets/og-image.png">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css?v=3">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-assets="../assets/">
@@ -82,7 +82,7 @@
 <section class="wrap" id="showcase">
   <p class="kicker rv">Vitrine do produto</p>
   <h2 class="rv">Um workspace, explorado peça a peça</h2>
-  <p class="rv d1">Capturas reais da aplicação — sem maquetes, sem respostas simuladas. Escolha uma parte do produto:</p>
+  <p class="rv d1">Capturas reais da aplicação — sem mockups, sem respostas simuladas. Escolha uma parte do produto:</p>
   <div class="showcase rv d2">
     <div class="sc-tabs" role="tablist" aria-label="Áreas do produto">
       <button class="sc-tab" role="tab" data-sc="editor" aria-selected="true">Editor de Código</button>
@@ -125,7 +125,7 @@
     <div class="arrow" aria-hidden="true">→</div>
     <div class="node"><b>Gadget SDK</b><span>o cliente oficial, pareado por você</span></div>
     <div class="arrow" aria-hidden="true">→</div>
-    <div class="node"><b>A sua Muse</b><span>a sua conta, os seus limites, a sua revogação</span></div>
+    <div class="node"><b>Sua Muse</b><span>sua conta, seus limites, sua revogação</span></div>
   </div>
   <div class="flow-zones rv d2"><span><b>Na sua máquina:</b> Studio, adapter, provider, ponte</span><span><b>Cliente oficial:</b> pareamento do Gadget SDK</span><span><b>Serviço externo:</b> a sua conta Muse</span></div>
   <p class="rv d3">Sem APIs não oficiais, sem cookies do navegador, sem automação da interface web da Muse, sem inferência local de modelos. A pasta da ponte — entrada, saída, estado, heartbeat — são arquivos simples que você pode abrir a qualquer momento. E a aplicação funciona integralmente sem a ligação: o Modo Explorar não precisa de conta.</p>
@@ -136,7 +136,7 @@
   <h2 class="rv">Trabalho de agente que você pode inspecionar — e desfazer</h2>
   <p class="rv d1">Trabalhar com um agente costuma significar nenhum registro confiável do que mudou. Aqui, cada tarefa parte de um <strong>checkpoint</strong>: instantâneos do projeto endereçados por conteúdo e verificados por SHA-256. O <strong>Centro de Revisão do Agente</strong> (novo na 6.2) mostra diffs por arquivo de qualquer checkpoint e restaura arquivos individuais; o <strong>Guardian 2.0</strong> aplica o seu perfil de permissão a tudo o que a interface medeia, com registro de auditoria.</p>
   <div class="shots rv d2">
-    <figure class="shot"><img src="../assets/shots/time-machine.jpg" alt="Linha do tempo da Time Machine com checkpoints e ações de restauro" loading="lazy"><figcaption>Time Machine — checkpoints, Git, builds e exportações numa só linha do tempo</figcaption></figure>
+    <figure class="shot"><img src="../assets/shots/time-machine.jpg" alt="Linha do tempo da Time Machine com checkpoints e ações de restauração" loading="lazy"><figcaption>Time Machine — checkpoints, Git, builds e exportações numa só linha do tempo</figcaption></figure>
     <figure class="shot"><img src="../assets/shots/guardian.jpg" alt="Configurações de perfis de permissão do Guardian" loading="lazy"><figcaption>Guardian — perfis de permissão e opções de auditoria</figcaption></figure>
   </div>
 </section>
@@ -147,7 +147,7 @@
   <p class="rv d1">O mesmo workspace abriga um Game Studio: um editor de pixel art com camadas, paletas e frames de animação, exportação de spritesheets e pacotes de assets, e modelos de projeto para jogos. Prototipar um sprite ao lado do código que o move acaba sendo uma forma agradável de trabalhar.</p>
   <div class="shots rv d2">
     <figure class="shot"><img src="../assets/shots/game-studio.jpg" alt="Vista do Game Studio" loading="lazy"><figcaption>Game Studio</figcaption></figure>
-    <figure class="shot"><img src="../assets/shots/pixel-art-editor.jpg" alt="Editor de pixel art com um sprite em curso" loading="lazy"><figcaption>Editor de Pixel Art — camadas, paletas, frames</figcaption></figure>
+    <figure class="shot"><img src="../assets/shots/pixel-art-editor.jpg" alt="Editor de pixel art com um sprite em andamento" loading="lazy"><figcaption>Editor de Pixel Art — camadas, paletas, frames</figcaption></figure>
   </div>
 </section>
 
@@ -195,9 +195,9 @@
     <p style="margin-bottom:0"><strong>A caminho com a 6.2.0:</strong> instaladores e pacotes autossuficientes para Windows (Setup + Portátil), macOS (DMG para Apple Silicon e Intel) e Linux (AppImage, DEB, tar.gz) — já gerados pela CI a cada alteração, publicados com checksums SHA-256 e notas de release. As compilações macOS Intel ainda estão na fila da CI no momento em que isto é escrito; nada aqui aponta para um arquivo que não existe.</p>
   </div>
   <ul class="clean rv d2" style="margin-top:18px">
-    <li><strong>A sua própria conta Muse (opcional).</strong> Para usar as funcionalidades de agente, instale o Muse Gadget SDK oficial e pareie a sua conta — a aplicação nunca pede a sua senha. Sem ela, o Modo Explorar oferece o workspace local completo.</li>
+    <li><strong>Sua própria conta Muse (opcional).</strong> Para usar as funcionalidades de agente, instale o Muse Gadget SDK oficial e pareie sua conta — o aplicativo nunca pede sua senha. Sem ela, o Modo Explorar oferece o workspace local completo.</li>
     <li><strong>Ou compile a partir do código-fonte.</strong> O repositório inclui instruções completas de build para as três plataformas.</li>
-    <li><strong>Os seus dados continuam seus.</strong> Projetos e configurações vivem na pasta de dados da app de cada sistema; as atualizações nunca os apagam.</li>
+    <li><strong>Seus dados continuam seus.</strong> Projetos e configurações vivem na pasta de dados da app de cada sistema; as atualizações nunca os apagam.</li>
   </ul>
 </section>
 
@@ -207,7 +207,7 @@
   <table class="status-table rv d1">
     <tr><th style="width:26%">Área</th><th>Estado</th></tr>
     <tr><td>Aplicação</td><td>Versão 6.1.0 instalada e validada na máquina do autor, incluindo um rollback ensaiado para a 6.0.0 e de volta, com os dados intactos. A versão 6.2.0 está em preparação numa branch dedicada.</td></tr>
-    <tr><td>Testes e CI</td><td>47 arquivos de testes automatizados, todos aprovados — e a suite agora corre verde no GitHub Actions em Windows, macOS e Ubuntu a cada alteração.</td></tr>
+    <tr><td>Testes e CI</td><td>47 arquivos de testes automatizados, todos aprovados — e a suíte agora passa verde no GitHub Actions em Windows, macOS e Ubuntu a cada alteração.</td></tr>
     <tr><td>Compilações multiplataforma</td><td>A CI gera pacotes Windows (NSIS + ZIP), Linux (AppImage + DEB + tar.gz) e macOS Apple Silicon (DMG + ZIP). O macOS Intel está em fila na CI. As compilações não são assinadas.</td></tr>
     <tr><td>Integração Muse</td><td>Respostas reais verificadas através da ponte local e do Muse Gadget SDK oficial no Windows. O SDK não é uma plataforma de desenvolvimento, por isso esta integração é experimental por natureza; as outras plataformas estão classificadas em conformidade.</td></tr>
     <tr><td>Limites conhecidos</td><td>A restauração é faseada e registrada, não globalmente atômica. Alguns textos longos de ajuda permanecem em PT-BR em todos os idiomas. As interfaces gráficas de macOS e Linux ainda não foram executadas em hardware real pelo projeto.</td></tr>
@@ -239,9 +239,9 @@
     <span><strong style="color:var(--platinum)">Muse Studio V</strong> — Build beyond the editor.</span>
     <span>Independente · Experimental · Código Aberto (MIT, apenas o código)</span>
     <span><a href="https://github.com/ViniRChaves/muse-studio-v">Repositório</a> · <a href="https://github.com/ViniRChaves/muse-studio-v/releases">Releases</a> · <a href="case-study/">Case study</a> · <a href="../">English version</a></span>
-    <span>Sem afiliação nem endosso da Meta. Muse e o Muse Gadget SDK pertencem aos seus respetivos proprietários.</span>
+    <span>Sem afiliação nem endosso da Meta. Muse e o Muse Gadget SDK pertencem aos seus respectivos proprietários.</span>
   </div>
 </footer>
-<script src="../assets/site.js" defer></script>
+<script src="../assets/site.js?v=3" defer></script>
 </body>
 </html>

@@ -226,11 +226,11 @@ video.trailer { width: 100%; border-radius: 12px; border: 1px solid var(--line);
 .js .rv { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .js .rv.in { opacity: 1; transform: none; }
 .js .rv.d1 { transition-delay: .08s; } .js .rv.d2 { transition-delay: .16s; } .js .rv.d3 { transition-delay: .24s; }
-@keyframes riseIn { from { opacity: .3; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.js .hero .anim { animation: riseIn .45s var(--ease) both; }
-.js .hero .anim.a1 { animation-delay: 0s; } .js .hero .anim.a2 { animation-delay: .05s; }
-.js .hero .anim.a3 { animation-delay: .1s; } .js .hero .anim.a4 { animation-delay: .15s; }
-.js .hero .anim.a5 { animation-delay: .2s; }
+@keyframes riseIn { from { opacity: .45; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.js .hero .anim { animation: riseIn .4s var(--ease) both; }
+.js .hero .anim.a1 { animation-delay: 0s; } .js .hero .anim.a2 { animation-delay: 0s; }
+.js .hero .anim.a3 { animation-delay: 0s; } .js .hero .anim.a4 { animation-delay: 0s; }
+.js .hero .anim.a5 { animation-delay: 0s; }
 
 footer.site { margin-top: 90px; border-top: 1px solid var(--line-soft); padding: 34px 0 44px; color: var(--faint); font-size: 14.5px; }
 footer.site .wrap { display: flex; flex-direction: column; gap: 8px; }
