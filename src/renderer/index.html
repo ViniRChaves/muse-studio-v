@@ -48,8 +48,8 @@
       </ol>
       <button class="primary" id="fr-done">Concluir — não mostrar novamente</button>
     </div>
-    <div class="w-brand"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path d="M5 6 H17 L32 43 L47 6 H59 L38 56 H26 Z" style="fill:var(--fg-strong)"/><path d="M47 6 H59 L43 43 L38 29 Z" fill="#6899ED"/></svg><div><h1>Welcome to Muse Studio V</h1><p class="w-slogan">Develop without limits.</p></div></div>
-    <p class="wsub">O seu ambiente de desenvolvimento ligado à <strong>sua conta Muse</strong> — sem APIs pagas, sem outros modelos. As tarefas correm em chats reais da sua conta através da ponte oficial (Gadget SDK).</p>
+    <div class="w-brand"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path d="M5 6 H17 L32 43 L47 6 H59 L38 56 H26 Z" style="fill:var(--fg-strong)"/><path d="M47 6 H59 L43 43 L38 29 Z" fill="#6899ED"/></svg><div><h1>Welcome to Muse Studio V</h1><p class="w-slogan">Build beyond the editor.</p></div></div>
+    <p class="wsub">O seu ambiente de desenvolvimento com integração experimental à <strong>sua conta Muse</strong>, através da ponte oficial (Gadget SDK). Sem a ponte, o editor, os projetos e as ferramentas locais funcionam por completo.</p>
     <div class="w-cols">
       <div class="w-main">
         <div class="w-sec"><h2>Começar</h2>
@@ -292,7 +292,21 @@
   <div class="hub-box">
     <div class="hub-head"><h2>Centro de Diagnostico</h2><span class="muted">Saude real da app, da ponte e dos dados — sem segredos.</span><span class="sp"></span><button id="dg-refresh">Atualizar</button><button id="dg-close">Fechar ✕</button></div>
     <div class="hub-body" style="display:block;overflow:auto"><div id="dg-body"><p class="muted">Carregando…</p></div>
-    <div class="hub-row" style="margin-top:12px"><button id="dg-report">Exportar relatorio de diagnostico</button><button id="dg-data">Abrir pasta de dados</button><button id="dg-bridge">Abrir pasta da ponte</button></div></div>
+    <div id="dg-doctor"></div><div id="dg-update"></div>
+    <div class="hub-row" style="margin-top:12px"><button id="dg-doctor-btn">Connection Doctor — executar verificações</button><button id="dg-update-btn">Verificar atualizações</button><button id="dg-report">Exportar relatorio de diagnostico</button><button id="dg-data">Abrir pasta de dados</button><button id="dg-bridge">Abrir pasta da ponte</button></div></div>
+  </div>
+</section>
+<section id="reviewcenter" class="hidden">
+  <div class="hub-box">
+    <div class="hub-head"><h2>Centro de Revisão do Agente</h2><span class="muted">Checkpoints do projeto: diferenças, integridade e restauro por arquivo.</span><span class="sp"></span><button id="rv-refresh">Atualizar</button><button id="rv-close">Fechar ✕</button></div>
+    <div class="hub-body" style="display:block;overflow:auto"><div id="rv-body"><p class="muted">Carregando…</p></div></div>
+  </div>
+</section>
+<section id="wizard" class="hidden">
+  <div class="hub-box wz-box">
+    <div class="hub-head"><h2>Assistente de Configuração</h2><span class="muted" id="wz-step-label"></span><span class="sp"></span><button id="wz-close">Fechar ✕</button></div>
+    <div class="hub-body" style="display:block;overflow:auto"><div id="wz-body"></div>
+    <div class="hub-row" style="margin-top:14px"><button id="wz-back">Anterior</button><span class="sp"></span><button id="wz-skip">Saltar por agora</button><button id="wz-next" class="primary">Seguinte</button></div></div>
   </div>
 </section>
 <section id="timemachine" class="hidden">

@@ -617,3 +617,15 @@ html[data-theme] #hub-body .muted { color: var(--fg-secondary); }
 .fr-card h2 { font: 600 15px var(--font-ui); color: var(--fg-strong); margin: 0 0 6px; }
 .fr-steps { margin: 10px 0 14px; padding-left: 20px; display: grid; gap: 8px; font-size: 13px; color: var(--fg); }
 .fr-steps .mini { margin-left: 6px; }
+/* PUBLIC READY: wizard, centro de revisao, doctor */
+.wz-box{max-width:760px;margin:0 auto}
+.wz-opt{display:block;width:100%;text-align:left;margin:4px 0}
+.wz-opt.sel{outline:2px solid var(--accent)}
+.dg-check{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--border)}
+.dg-st{font-weight:700;min-width:56px}
+.dg-st.ok{color:#3fb96b}.dg-st.warn{color:var(--warn)}.dg-st.fail{color:var(--bad)}
+.rv-item{padding:8px 0;border-bottom:1px solid var(--border)}
+.rv-files{margin:6px 0 6px 14px}
+.rv-diff{white-space:pre-wrap;font-family:monospace;font-size:12px;background:var(--bg-input);padding:8px;border-radius:6px;max-height:300px;overflow:auto}
+.rv-diff .add{color:#3fb96b}.rv-diff .del{color:var(--bad)}
+.explore-chip{display:inline-block;padding:2px 8px;border:1px solid var(--accent);border-radius:10px;font-size:12px;margin-left:8px}

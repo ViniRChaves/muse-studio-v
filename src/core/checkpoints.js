@@ -157,6 +157,14 @@ function restoreFile(base, projectId, root, cpIdRaw, rel) {
   journal(base, projectId, { event: 'restore-file', cpId, rel: f.rel, safety: safety.id });
   return { restored: f.rel, safetyCheckpoint: safety.id };
 }
+function readFile(base, projectId, cpIdRaw, rel) {
+  const cpId = safeCpId(cpIdRaw);
+  const manifest = loadManifest(base, projectId, cpId);
+  const f = manifest.files.find(x => x.rel === String(rel));
+  if (!f) throw new Error('Ficheiro nao existe neste checkpoint: ' + rel);
+  if (manifest.format === 2) { const bp = blobPath(base, projectId, f.sha256); if (!fs.existsSync(bp)) throw new Error('Blob em falta para ' + rel); const buf = fs.readFileSync(bp); if (sha256(buf) !== f.sha256) throw new Error('Blob corrompido para ' + rel + ' — leitura recusada.'); return buf.toString('utf8'); }
+  return fs.readFileSync(path.join(cpDir(base, projectId), cpId, 'files', f.rel), 'utf8');
+}
 function gcBlobs(base, projectId) {
   const referenced = new Set();
   for (const m of list(base, projectId)) if (m.format === 2) for (const f of m.files) referenced.add(f.sha256);
@@ -186,4 +194,4 @@ function prune(base, projectId, policy) {
   const gc = gcBlobs(base, projectId);
   return { removedCheckpoints: removedIds, gc };
 }
-module.exports = { create, list, restore, restoreFile, verify, diff, remove, prune, gcBlobs, restoreLog, safeCpId };
+module.exports = { create, list, restore, restoreFile, readFile, verify, diff, remove, prune, gcBlobs, restoreLog, safeCpId };

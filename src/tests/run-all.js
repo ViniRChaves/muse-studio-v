@@ -52,7 +52,8 @@ const FILES = [
  "f8.js",
  "adv1.js",
  "adv2.js",
- "pr1.js"
+ "pr1.js",
+ "pr2.js"
 ];
 for (const f of FILES) {
   const r = spawnSync(process.execPath, [path.join(__dirname, f)], { stdio: 'inherit', env: process.env });
