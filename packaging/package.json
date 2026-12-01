@@ -1,0 +1,9 @@
+{
+  "name": "muse-studio-packaging",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ferramentas de empacotamento multiplataforma do Muse Studio V (electron-builder isolado das dependencias da app).",
+  "devDependencies": {
+    "electron-builder": "^26.0.0"
+  }
+}

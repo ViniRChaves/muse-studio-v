@@ -1,0 +1,130 @@
+name: release-builds
+# Builds de distribuicao multiplataforma (PUBLIC READY secs. 6-8, 29).
+# Manual (workflow_dispatch) ou por tag v*. NAO faz parte da CI obrigatoria.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar dependencias (app + packaging)
+        shell: bash
+        run: |
+          npm ci --no-audit --no-fund --prefix src
+          npm ci --no-audit --no-fund --prefix packaging
+      - name: Suite completa (gate)
+        shell: bash
+        run: npm --prefix src test
+      - name: Build Windows (NSIS + ZIP)
+        shell: bash
+        run: packaging/node_modules/.bin/electron-builder --projectDir src -c "$GITHUB_WORKSPACE/packaging/electron-builder.yml" --win
+      - name: Nomes canonicos + SHA-256
+        shell: bash
+        run: |
+          cd dist-eb
+          for f in *.exe; do case "$f" in *Setup*|*setup*) cp "$f" Muse-Studio-V-Windows-Setup.exe;; esac; done
+          for f in *.zip; do cp "$f" Muse-Studio-V-Windows-Portable.zip; done
+          sha256sum Muse-Studio-V-Windows-Setup.exe Muse-Studio-V-Windows-Portable.zip > SHA256SUMS-windows.txt
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist-eb/Muse-Studio-V-Windows-Setup.exe
+            dist-eb/Muse-Studio-V-Windows-Portable.zip
+            dist-eb/SHA256SUMS-windows.txt
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar dependencias (app + packaging)
+        run: |
+          npm ci --no-audit --no-fund --prefix src
+          npm ci --no-audit --no-fund --prefix packaging
+      - name: Suite completa (gate)
+        run: npm --prefix src test
+      - name: Build Linux (AppImage + DEB + tar.gz)
+        run: packaging/node_modules/.bin/electron-builder --projectDir src -c "$GITHUB_WORKSPACE/packaging/electron-builder.yml" --linux
+      - name: Nomes canonicos + SHA-256
+        run: |
+          cd dist-eb
+          for f in *.AppImage; do cp "$f" Muse-Studio-V-Linux-x86_64.AppImage; done
+          for f in *.deb; do cp "$f" Muse-Studio-V-Linux-amd64.deb; done
+          for f in *.tar.gz; do cp "$f" Muse-Studio-V-Linux-x86_64.tar.gz; done
+          sha256sum Muse-Studio-V-Linux-x86_64.AppImage Muse-Studio-V-Linux-amd64.deb Muse-Studio-V-Linux-x86_64.tar.gz > SHA256SUMS-linux.txt
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist-eb/Muse-Studio-V-Linux-x86_64.AppImage
+            dist-eb/Muse-Studio-V-Linux-amd64.deb
+            dist-eb/Muse-Studio-V-Linux-x86_64.tar.gz
+            dist-eb/SHA256SUMS-linux.txt
+  build-macos-arm64:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar dependencias (app + packaging)
+        run: |
+          npm ci --no-audit --no-fund --prefix src
+          npm ci --no-audit --no-fund --prefix packaging
+      - name: Suite completa (gate)
+        run: npm --prefix src test
+      - name: Build macOS arm64 (DMG + ZIP)
+        run: packaging/node_modules/.bin/electron-builder --projectDir src -c "$GITHUB_WORKSPACE/packaging/electron-builder.yml" --mac --arm64
+      - name: Nomes canonicos + SHA-256
+        run: |
+          cd dist-eb
+          for f in *.dmg; do cp "$f" Muse-Studio-V-macOS-arm64.dmg; done
+          for f in *.zip; do cp "$f" Muse-Studio-V-macOS-arm64.zip; done
+          sha256sum Muse-Studio-V-macOS-arm64.dmg Muse-Studio-V-macOS-arm64.zip > SHA256SUMS-macos-arm64.txt
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: |
+            dist-eb/Muse-Studio-V-macOS-arm64.dmg
+            dist-eb/Muse-Studio-V-macOS-arm64.zip
+            dist-eb/SHA256SUMS-macos-arm64.txt
+  build-macos-x64:
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar dependencias (app + packaging)
+        run: |
+          npm ci --no-audit --no-fund --prefix src
+          npm ci --no-audit --no-fund --prefix packaging
+      - name: Suite completa (gate)
+        run: npm --prefix src test
+      - name: Build macOS x64 (DMG + ZIP)
+        run: packaging/node_modules/.bin/electron-builder --projectDir src -c "$GITHUB_WORKSPACE/packaging/electron-builder.yml" --mac --x64
+      - name: Nomes canonicos + SHA-256
+        run: |
+          cd dist-eb
+          for f in *.dmg; do cp "$f" Muse-Studio-V-macOS-x64.dmg; done
+          for f in *.zip; do cp "$f" Muse-Studio-V-macOS-x64.zip; done
+          sha256sum Muse-Studio-V-macOS-x64.dmg Muse-Studio-V-macOS-x64.zip > SHA256SUMS-macos-x64.txt
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-x64
+          path: |
+            dist-eb/Muse-Studio-V-macOS-x64.dmg
+            dist-eb/Muse-Studio-V-macOS-x64.zip
+            dist-eb/SHA256SUMS-macos-x64.txt

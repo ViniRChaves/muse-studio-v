@@ -1,0 +1,47 @@
+# Empacotamento multiplataforma do Muse Studio V (PUBLIC READY secs. 6-8).
+# Layout identico ao da distribuicao comprovada (tools/build-dist.js):
+# resources/app sem asar, modulos nativos compilados por plataforma/arquitetura.
+appId: com.vinirchaves.musestudio
+productName: Muse Studio V
+electronVersion: 45.5.0
+asar: false
+# As dependencias nativas sao N-API/prebuilds por plataforma
+# (better-sqlite3 via node-addon-api; @lydell/node-pty com prebuilds
+# por SO/arquitetura): cada build corre no SO alvo (matriz CI), onde
+# o npm ci instala os binarios certos — sem rebuild cruzado.
+npmRebuild: false
+directories:
+  output: ../dist-eb
+files:
+  - main.js
+  - preload.js
+  - package.json
+  - core/**
+  - skills/**
+  - assets/**
+  - renderer/**
+  - tests/**
+win:
+  icon: assets/nexus.ico
+  target:
+    - nsis
+    - zip
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+mac:
+  icon: assets/icon-512.png
+  category: public.app-category.developer-tools
+  target:
+    - dmg
+    - zip
+linux:
+  icon: assets/icon-512.png
+  category: Development
+  target:
+    - AppImage
+    - deb
+    - tar.gz

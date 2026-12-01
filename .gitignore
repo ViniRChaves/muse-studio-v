@@ -47,3 +47,4 @@ backups/
 *.local.json
 private-patterns.local.json
 gitleaks-report*.json
+dist-eb/

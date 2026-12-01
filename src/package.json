@@ -11,5 +11,6 @@
   "scripts": {
     "test": "node tests/run-all.js"
   },
-  "electronRuntime": "45.5.0"
+  "electronRuntime": "45.5.0",
+  "author": "Vinicius Ribeiro Chaves"
 }
