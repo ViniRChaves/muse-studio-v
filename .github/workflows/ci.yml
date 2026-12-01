@@ -1,29 +1,35 @@
 name: CI
 
-# Suite de testes do Muse Studio V. Sem credenciais pessoais: os testes
-# sao offline; a integracao real com a Muse e provada localmente pelo
-# E2E do Quality Lab (src/tests/ql/), nunca no CI.
+# Suite de testes do Muse Studio V — matriz multiplataforma (PUBLIC READY).
+# Sem credenciais pessoais: os testes sao offline; a integracao real com a
+# Muse e provada localmente pelo E2E do Quality Lab, nunca no CI.
 #
-# - Linux corre a suite completa, incluindo o F3 (watcher da ponte +
-#   musegadget falso — ambiente POSIX, onde o watcher corre em producao).
-# - Windows corre a mesma suite; o F3 auto-ignora-se com aviso explicito
-#   (o binario falso e um script de shell) e o F5 prova o PTY via ConPTY.
-# - A instalacao de dependencias usa o lockfile (npm ci). O better-sqlite3
-#   e N-API: usa o prebuild oficial da plataforma; em maquinas sem rede
-#   para os prebuilds nem compilador C++, a instalacao pode falhar —
-#   conhecido e documentado em CONTRIBUTING.md.
+# - A mesma suite corre em Windows, macOS e Linux.
+# - O F3 (watcher da ponte + musegadget falso POSIX) auto-ignora-se no
+#   Windows com aviso explicito; o F5 prova o PTY via ConPTY no Windows e
+#   via shells POSIX nas outras plataformas.
+# - A instalacao usa o lockfile (npm ci). better-sqlite3 e N-API; quando o
+#   prebuild nao e usado, a compilacao via node-gyp precisa de um Visual
+#   Studio reconhecido: o windows-latest atual traz o VS 18, que o
+#   node-gyp 11 (npm 10) nao deteta — diagnosticado em 2026-12-01 com o
+#   log real do runner. Por isso o Windows usa windows-2022 (VS 2022).
 
 on:
   push:
-    branches: [main, foundation]
+    branches: [main, foundation, public-ready]
   pull_request:
 
 jobs:
-  test-linux:
-    runs-on: ubuntu-latest
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-latest, ubuntu-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -32,23 +38,7 @@ jobs:
         working-directory: src
         run: npm ci --no-audit --no-fund
       - name: Verificacao de sintaxe
-        run: node --check src/main.js && node --check src/preload.js
+        run: node --check src/main.js && node --check src/preload.js && node --check src/core/platform.js
       - name: Suite completa
-        working-directory: src
-        run: npm test
-
-  test-windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: src/package-lock.json
-      - name: Instalar dependencias (lockfile)
-        working-directory: src
-        run: npm ci --no-audit --no-fund
-      - name: Suite completa (F3 auto-ignora-se; F5 via ConPTY)
         working-directory: src
         run: npm test

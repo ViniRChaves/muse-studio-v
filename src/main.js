@@ -44,6 +44,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Notification } = electron;
   const { searchInFiles } = require('./core/search');
   const { renderMarkdown } = require('./core/markdown');
   const tools = require('./core/tools');
+  const platform = require('./core/platform');
   const { diffLines } = require('./core/diff');
   const { spawn } = require('child_process');
   let db, bridge, win = null;
@@ -53,11 +54,14 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Notification } = electron;
   function findDir(candidates) { for (const c of candidates) { try { if (fs.existsSync(c)) return c; } catch (e) {} } return candidates[0]; }
   function bridgeDir() {
     if (process.env.MUSE_STUDIO_BRIDGE) return process.env.MUSE_STUDIO_BRIDGE;
-    return findDir([
+    try { const v = db && db.getSetting('bridge_dir', ''); if (v) return v; } catch (e) {}
+    const candidates = [
       path.join(__dirname, '..', 'bridge'),
       path.join(__dirname, '..', '..', '..', '..', 'bridge'),
       path.join(app.getPath('home'), 'Desktop', 'Desktop', 'MUSE-STUDIO', 'bridge')
-    ]);
+    ];
+    for (const c of candidates) { try { if (fs.existsSync(c)) return c; } catch (e) {} }
+    return platform.defaultBridgeDir({ plat: process.platform, dirs: { data: dataBase() } });
   }
   function wslDistro() { try { const v = db && db.getSetting('wsl_distro', ''); if (v) return v; } catch (e) {} return process.env.MUSE_STUDIO_WSL_DISTRO || 'Ubuntu-24.04'; }
   function studioRoot() { return path.dirname(bridgeDir()); }
