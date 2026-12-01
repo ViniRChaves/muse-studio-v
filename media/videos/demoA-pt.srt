@@ -1,0 +1,7 @@
+1
+00:00:00,300 --> 00:00:02,900
+Demo A — Tarefas reais do agente
+
+2
+00:00:03,200 --> 00:00:20,700
+A Muse analisa o projeto real e cria ficheiros de documentação, visíveis na árvore e no editor.

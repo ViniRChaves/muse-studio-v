@@ -1,0 +1,19 @@
+1
+00:00:00,300 --> 00:00:20,700
+Demo A — Uma tarefa real: a Muse analisa o projeto e cria documentação.
+
+2
+00:00:21,300 --> 00:01:44,700
+Demo B — Time Machine: um checkpoint é criado, um ficheiro é editado, e o checkpoint restaura-o.
+
+3
+00:01:45,300 --> 00:02:31,700
+Demo C — Guardian: com o perfil readonly, a mesma edição é recusada. O ficheiro em disco não muda.
+
+4
+00:02:32,300 --> 00:02:55,700
+Demo D — O Export Center assinala um segredo plantado; o Quality Lab executa os testes do próprio projeto.
+
+5
+00:02:56,300 --> 00:03:16,700
+Demo E — Game Studio: um sprite é desenhado no Pixel Art Editor e guardado no projeto.

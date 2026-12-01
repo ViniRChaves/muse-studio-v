@@ -1,0 +1,7 @@
+1
+00:00:00,300 --> 00:00:02,900
+Demo A — Real agent tasks
+
+2
+00:00:03,200 --> 00:00:20,700
+Muse analyses the real project and creates documentation files, visible in the tree and the editor.

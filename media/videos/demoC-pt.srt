@@ -1,0 +1,7 @@
+1
+00:00:00,300 --> 00:00:02,900
+Demo C — Permissões do Guardian
+
+2
+00:00:03,200 --> 00:00:46,700
+Com o perfil readonly ativo, uma edição e uma gravação são recusadas. O ficheiro em disco não muda. O perfil é depois restaurado.

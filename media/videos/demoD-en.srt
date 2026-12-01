@@ -1,0 +1,7 @@
+1
+00:00:00,300 --> 00:00:02,900
+Demo D — Quality Lab and Export Center
+
+2
+00:00:03,200 --> 00:00:23,700
+The export preview flags a planted secret in a config file. Quality Lab runs the project's own test command.

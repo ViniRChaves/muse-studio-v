@@ -1,0 +1,10 @@
+{
+  "brand": "Muse Studio V",
+  "colors": {
+    "graphite": { "hex": "#181818", "role": "Primary dark background" },
+    "carbon": { "hex": "#252526", "role": "Raised surface on dark backgrounds" },
+    "studioBlue": { "hex": "#6899ED", "role": "Accent — actions, selection, focus, active states; the V wedge" },
+    "platinum": { "hex": "#F0F0F2", "role": "Primary light foreground / symbol body on dark" }
+  },
+  "notes": "Full interface surfaces and text tokens live in src/renderer/tokens.css (5 themes). Blue is reserved for important actions and states; it is never used as a decorative fill."
+}

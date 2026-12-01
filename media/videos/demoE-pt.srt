@@ -1,0 +1,7 @@
+1
+00:00:00,300 --> 00:00:02,900
+Demo E — Game Studio
+
+2
+00:00:03,200 --> 00:00:20,700
+Um sprite é desenhado no Pixel Art Editor, guardado como PNG no projeto e aberto no editor.

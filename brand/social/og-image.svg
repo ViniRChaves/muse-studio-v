@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#181818"/>
+  <g transform="translate(96,171) scale(4.5)">
+    <path d="M5 6 H17 L32 43 L47 6 H59 L38 56 H26 Z" fill="#F0F0F2"/>
+    <path d="M47 6 H59 L43 43 L38 29 Z" fill="#6899ED"/>
+  </g>
+  <text x="440" y="282" font-family="Segoe UI, Inter, sans-serif" font-size="60" font-weight="600" fill="#F0F0F2">Muse Studio V</text>
+  <text x="442" y="336" font-family="Segoe UI, Inter, sans-serif" font-size="29" fill="#B9BDC7">Build beyond the editor.</text>
+  <text x="442" y="382" font-family="Segoe UI, Inter, sans-serif" font-size="20" fill="#8A8F99">An independent workspace for the agentic era.</text>
+  <text x="442" y="452" font-family="Segoe UI, Inter, sans-serif" font-size="14" letter-spacing="2.5" fill="#6899ED">INDEPENDENT · EXPERIMENTAL · OPEN SOURCE</text>
+</svg>

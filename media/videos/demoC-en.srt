@@ -1,0 +1,7 @@
+1
+00:00:00,300 --> 00:00:02,900
+Demo C — Guardian permissions
+
+2
+00:00:03,200 --> 00:00:46,700
+With the readonly profile active, an edit and save are refused. The file on disk does not change. The profile is then restored.

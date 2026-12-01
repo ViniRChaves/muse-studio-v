@@ -1,0 +1,23 @@
+1
+00:00:00,300 --> 00:00:03,900
+AI can write the code. Who controls the workspace?
+
+2
+00:00:04,200 --> 00:00:07,900
+Muse Studio V — Build beyond the editor.
+
+3
+00:00:08,200 --> 00:00:17,700
+Real tasks, on your real project.
+
+4
+00:00:18,200 --> 00:00:23,700
+Checkpoints you can restore. Permissions you can set.
+
+5
+00:00:24,200 --> 00:00:27,700
+Game Studio and pixel art tools.
+
+6
+00:00:28,200 --> 00:00:32,700
+Build beyond the editor.

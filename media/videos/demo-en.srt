@@ -1,0 +1,19 @@
+1
+00:00:00,300 --> 00:00:20,700
+Demo A — A real task: Muse analyses the project and creates documentation.
+
+2
+00:00:21,300 --> 00:01:44,700
+Demo B — Time Machine: a checkpoint is created, a file is edited, and the checkpoint restores it.
+
+3
+00:01:45,300 --> 00:02:31,700
+Demo C — Guardian: under the readonly profile, the same edit is refused. The file on disk does not change.
+
+4
+00:02:32,300 --> 00:02:55,700
+Demo D — Export Center flags a planted secret; Quality Lab runs the project's own tests.
+
+5
+00:02:56,300 --> 00:03:16,700
+Demo E — Game Studio: a sprite is drawn in the Pixel Art Editor and saved into the project.

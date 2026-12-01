@@ -1,0 +1,11 @@
+1
+00:00:00,300 --> 00:00:02,900
+Muse Studio V — an independent workspace for the agentic era.
+
+2
+00:00:03,200 --> 00:00:22,700
+A real task, answered by the user's own Muse, inside the workspace.
+
+3
+00:00:23,200 --> 00:00:27,700
+Build beyond the editor.

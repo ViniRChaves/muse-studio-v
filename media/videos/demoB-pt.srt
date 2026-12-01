@@ -1,0 +1,7 @@
+1
+00:00:00,300 --> 00:00:02,900
+Demo B — Time Machine
+
+2
+00:00:03,200 --> 00:01:23,700
+Um checkpoint é criado, um ficheiro é editado e guardado — e depois o checkpoint restaura o conteúdo original.

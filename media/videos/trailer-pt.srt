@@ -1,0 +1,31 @@
+1
+00:00:00,300 --> 00:00:05,700
+A IA consegue escrever o código. Quem controla o workspace?
+
+2
+00:00:05,700 --> 00:00:12,100
+Muse Studio V — um workspace independente para a era dos agentes.
+
+3
+00:00:12,100 --> 00:00:21,500
+Um editor profissional, com a tua própria Muse lá dentro.
+
+4
+00:00:21,500 --> 00:00:38,900
+Tarefas reais, no teu projeto real — planeadas, executadas e registadas.
+
+5
+00:00:38,900 --> 00:00:48,300
+Checkpoints que podes restaurar. Permissões que podes definir.
+
+6
+00:00:48,300 --> 00:00:55,700
+E espaço para criar: Game Studio e ferramentas de pixel art.
+
+7
+00:00:55,700 --> 00:01:03,100
+Os teus projetos ficam na tua máquina. A tua conta Muse continua a ser tua.
+
+8
+00:01:03,100 --> 00:01:09,500
+Build beyond the editor. Independente · Experimental · Open Source.
