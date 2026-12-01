@@ -44,7 +44,7 @@
 
   /* ---- interactive product showcase ---- */
   var IMG = {
-    editor: 'shots/editor.jpg', agent: 'shots/agent-layout.jpg', context: 'shots/chat.jpg',
+    editor: 'shots/editor.jpg', agent: 'shots/agent-6.2.jpg', context: 'shots/chat.jpg',
     timemachine: 'shots/time-machine.jpg', review: 'shots/review-center.jpg',
     guardian: 'shots/guardian.jpg', quality: 'shots/quality-lab.jpg',
     gamestudio: 'shots/game-studio.jpg', pixel: 'shots/pixel-art-editor.jpg'
