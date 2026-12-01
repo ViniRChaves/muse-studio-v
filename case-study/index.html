@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Study — Muse Studio V</title>
+<meta name="description" content="How Muse Studio V was built: the problem, the hypothesis, the collaboration with Muse AI, the architecture, the security decisions, and the honest limits of an independent agentic workspace.">
+<link rel="canonical" href="https://vinirchaves.github.io/muse-studio-v/case-study/">
+<link rel="alternate" hreflang="pt-BR" href="https://vinirchaves.github.io/muse-studio-v/pt/case-study/">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Case Study — Muse Studio V">
+<meta property="og:description" content="Building an independent workspace for the agentic era — with memory, control and a real history of everything that was done.">
+<meta property="og:url" content="https://vinirchaves.github.io/muse-studio-v/case-study/">
+<meta property="og:image" content="https://vinirchaves.github.io/muse-studio-v/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <img class="mark" src="../assets/symbol-v.svg" alt="Muse Studio V symbol">
+    <span class="name">Muse Studio V</span>
+    <nav>
+      <a href="../">Home</a>
+      <a href="../#features">Features</a>
+      <a href="../#status">Status</a>
+      <a href="https://github.com/ViniRChaves/muse-studio-v">GitHub</a>
+      <a href="../pt/case-study/" lang="pt-BR">PT-BR</a>
+    </nav>
+  </div>
+</header>
+
+<section class="wrap" style="padding-top:56px">
+  <p class="kicker">Case study</p>
+  <h2 style="font-size:40px">Building a workspace for the agentic era</h2>
+  <p>I'm Vinícius, a builder from Brazil. I created Muse Studio V to explore a question: what happens when the workspace stops being just an editor and becomes an environment where a developer and an AI agent can build together — with memory, control and a real history of everything that was done? This project was developed in collaboration with Muse AI and is an independent experiment in the future of agentic development.</p>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Origin</p>
+  <h2>Where it started</h2>
+  <p>Muse Studio V began as a question about a daily frustration. Working with an AI agent meant living between two worlds: a chat window that understood intentions but couldn't see the project, and an editor that saw every file but remembered nothing. Moving context between them — by hand, all day — was the real job hiding inside the job.</p>
+  <p>The project grew in public, version by version: an editor core first, then project memory, then the agent connection, then the control systems. The current release, 6.1.0 (FOUNDATION), is the consolidation of that path — the moment the experiment stopped being a collection of features and became a governed workspace.</p>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Problem &amp; hypothesis</p>
+  <h2>The agent is not the hard part</h2>
+  <p><strong>The problem.</strong> Agents can already write plausible code. What they lack in most setups is a place: shared files, shared memory, explicit permissions, and a trustworthy history of their actions. Without a place, every session starts from zero and every change is an act of faith.</p>
+  <p><strong>The hypothesis.</strong> If the workspace itself provides memory, permissions and history — if the agent works inside the same governed environment as the developer — then collaboration stops being a sequence of pasted prompts and becomes a continuous, auditable practice. Muse Studio V is that hypothesis, built.</p>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Process</p>
+  <h2>How it was built</h2>
+  <p>The product was built the way it proposes to work: a human setting direction, constraints and acceptance criteria, and an AI agent — Muse, through the author's own account — implementing, testing and documenting inside the workspace itself. Milestones were delivered as working, installed builds, each with a counted test suite: the editor generation closed at 403 passing tests; the FOUNDATION consolidation closed at <strong>570 passing tests</strong>, zero failures, across 44 test files.</p>
+  <p>Two rules governed the whole process. First: <strong>no simulated functionality</strong> — every button does what it says, against the real system, or it doesn't ship. Second: <strong>no claim without evidence</strong> — features are described by what was measured, and limits are written down next to the features they limit.</p>
+  <p>The FOUNDATION phase hardened the base: the runtime moved from an end-of-life Electron 33 to Electron 45.5.0; permissions were rebuilt as Guardian 2.0; checkpoints became Time Machine 2.0; the Muse bridge was rewritten as version 3 with crash recovery; the terminal became a real PTY; and the interface gained English and Spanish alongside PT-BR — without translating a single persisted identifier.</p>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Architecture</p>
+  <h2>Local files, official SDK, your account</h2>
+  <div class="diagram"><b>You</b>
+  ↕
+<b>Muse Studio V</b>  (editor · memory · Guardian · Time Machine)
+  ↕  local files, on your machine only
+<b>Local bridge</b>  (a small watcher process in a folder you control)
+  ↕
+<span class="b">Official Muse Gadget SDK</span>
+  ↕
+<b>Your own Muse account</b></div>
+  <p style="margin-top:18px">The integration deliberately avoids every shortcut: no unofficial APIs, no browser-cookie extraction, no automation of the Muse web interface, no embedded tokens, no local model inference. The bridge is a folder of inspectable files. The application stores projects and conversations in a local database inside the user's profile. This architecture is slower to build than the shortcuts — and it is the entire point: the connection is legitimate, inspectable and revocable.</p>
+  <p>The terms of the Muse Gadget SDK are respected as written: the SDK is used personally, with the user's own account; it is not presented as a developer platform; nothing in the product implies that Meta built or endorses it; and no token is ever distributed. The project states plainly that the integration is experimental — because the SDK itself says it is not a supported product.</p>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Security decisions</p>
+  <h2>Guardian: permissions with an honest scope</h2>
+  <p>Every operation the interface can perform on the system passes through one choke point, where a capability map decides what each action requires — read, write, delete, execute, reach outside the project — and the active profile decides what is allowed. Sensitive operations and every denial are written to an append-only audit log.</p>
+  <p>Just as important is what Guardian does <strong>not</strong> claim: it is not a sandbox, it does not isolate the operating system, and it does not govern what the user or other programs do outside the application — including Muse's own direct device connection, which belongs to the user's account and pairing. Security writing that overclaims is a vulnerability of its own kind; the documentation says exactly what the mechanism does.</p>
+  <h3>Time Machine: history you can verify</h3>
+  <p>Checkpoints store file contents addressed by their SHA-256 hash, so identical content is stored once and any corruption is detectable. A restore never writes blindly: the manifest is validated, files are staged and verified, a safety checkpoint is taken first, and the operation is journaled. Credential files are excluded from checkpoints by policy, and the manifest records what was skipped. The declared limit, in writing: restore is staged and journaled, not globally atomic.</p>
+  <h3>Exports that scan themselves</h3>
+  <p>Before a project leaves the machine as a ZIP, a scan looks for secrets. Findings are reported as masked metadata — kind, file, line, a four-character prefix — never the value. If anything is found, the export stops and waits for an explicit decision. A privacy audit of the public repository, run with Gitleaks over the full history, found no real credential ever published; the audit's report is in the repository.</p>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Creative wing</p>
+  <h2>Why a Game Studio lives in a code workspace</h2>
+  <p>Because the same person who writes services in the morning prototypes a game at night — and because an agent that can see your sprites can help with your game, not just your spreadsheets. The Game Studio includes a pixel art editor with layers, palettes and animation frames, spritesheet export and game project templates. It is also a standing reminder of the project's thesis: the workspace should adapt to the work, not the other way around.</p>
+  <div class="shots">
+    <figure class="shot"><img src="../assets/shots/pixel-art-editor.jpg" alt="Pixel art editor with a sprite in progress" loading="lazy"><figcaption>The Pixel Art Editor, mid-sprite</figcaption></figure>
+    <figure class="shot"><img src="../assets/shots/quality-lab.jpg" alt="Quality Lab hub" loading="lazy"><figcaption>Quality Lab — the project's own tests, one click away</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Validation</p>
+  <h2>What was actually verified</h2>
+  <ul class="clean">
+    <li><strong>570 automated tests, 0 failures</strong> (Linux, 44 files), re-run fresh at the start of this launch.</li>
+    <li><strong>Twenty end-to-end flows exercised for real</strong> against the installed 6.1.0 build — projects, editor, chat, agent file creation, terminal, Time Machine, export, Game Studio — plus two negative scenarios: a path-escape attempt refused, and an export with a planted secret blocked.</li>
+    <li><strong>A real Muse reply</strong> produced through the installed application and the local bridge, verified in the session history.</li>
+    <li><strong>Rollback rehearsed for real:</strong> 6.1.0 → 6.0.0 → 6.1.0, with projects and conversation history intact.</li>
+    <li><strong>Every theme and accent combination</strong> measured for WCAG AA text contrast (worst case 4.67:1).</li>
+    <li><strong>Startup measured</strong> on the author's machine: ~0.4 s warm, against an 862 ms pre-FOUNDATION baseline.</li>
+  </ul>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Limitations</p>
+  <h2>Written down, on purpose</h2>
+  <ul class="clean">
+    <li>The Muse integration depends on the Muse Gadget SDK, which is not a developer platform; Meta may change or suspend such use under its terms. The integration is experimental.</li>
+    <li>Guardian governs application-mediated operations only — it is not an operating-system sandbox.</li>
+    <li>Time Machine restores are staged and journaled, not globally atomic.</li>
+    <li>Interface translation covers the UI; some long help texts and dynamic reports remain in PT-BR.</li>
+    <li>Graphical and audio behaviour were validated by the author using the installed build, not by automated rendering tests; no multi-hour memory-leak soak test was run.</li>
+    <li>Distribution today is Windows-first; the portable ZIP is documented rather than attached to the release because of its size (~104 MB).</li>
+  </ul>
+</section>
+
+<section class="wrap">
+  <p class="kicker">Lessons &amp; next steps</p>
+  <h2>What this experiment argues</h2>
+  <p>Three lessons survived contact with reality. <strong>Memory changes the relationship</strong> — an agent that can search the project's real history answers differently from one that starts cold. <strong>Permissions are a feature users can feel</strong> — a profile switch that visibly governs the agent turns trust from a promise into an interface. And <strong>history is the real product</strong> — checkpoints, audit logs and timelines are what let a human delegate with confidence instead of hope.</p>
+  <p>Next: publish the prepared CI workflows, simplify first-run pairing, widen language coverage, and keep the demos honest. The repository is open; issues and discussion are welcome there.</p>
+  <h3>Credits</h3>
+  <p>Designed and directed by Vinícius Ribeiro Chaves (SilverBadger Research). Developed in collaboration with Muse AI. Built with Electron, Monaco Editor and xterm.js. The Muse connection uses the official Muse Gadget SDK (Apache-2.0 code; service terms remain Meta's). Muse Studio V is independent and experimental — not affiliated with or endorsed by Meta.</p>
+  <div class="cta" style="justify-content:flex-start">
+    <a class="btn primary" href="https://github.com/ViniRChaves/muse-studio-v">View on GitHub</a>
+    <a class="btn" href="../">Back to the homepage</a>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <span><strong style="color:var(--platinum)">Muse Studio V</strong> — Build beyond the editor.</span>
+    <span>Independent · Experimental · Open Source (MIT, code only)</span>
+    <span><a href="https://github.com/ViniRChaves/muse-studio-v">Repository</a> · <a href="../">Home</a> · <a href="../pt/case-study/">Versão em português</a></span>
+    <span>Not affiliated with or endorsed by Meta.</span>
+  </div>
+</footer>
+</body>
+</html>

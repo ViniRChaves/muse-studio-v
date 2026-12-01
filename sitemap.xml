@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://vinirchaves.github.io/muse-studio-v/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vinirchaves.github.io/muse-studio-v/pt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vinirchaves.github.io/muse-studio-v/"/>
+  </url>
+  <url>
+    <loc>https://vinirchaves.github.io/muse-studio-v/pt/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vinirchaves.github.io/muse-studio-v/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vinirchaves.github.io/muse-studio-v/pt/"/>
+  </url>
+  <url>
+    <loc>https://vinirchaves.github.io/muse-studio-v/case-study/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vinirchaves.github.io/muse-studio-v/pt/case-study/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vinirchaves.github.io/muse-studio-v/case-study/"/>
+  </url>
+  <url>
+    <loc>https://vinirchaves.github.io/muse-studio-v/pt/case-study/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vinirchaves.github.io/muse-studio-v/case-study/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vinirchaves.github.io/muse-studio-v/pt/case-study/"/>
+  </url>
+</urlset>

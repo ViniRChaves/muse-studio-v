@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse Studio V — Build beyond the editor.</title>
+<meta name="description" content="Muse Studio V is an independent, experimental open-source workspace where a developer and their own Muse account build together — with a professional editor, project memory, permission profiles, checkpoints and creative tools, all on the user's machine.">
+<link rel="canonical" href="https://vinirchaves.github.io/muse-studio-v/">
+<link rel="alternate" hreflang="pt-BR" href="https://vinirchaves.github.io/muse-studio-v/pt/">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Muse Studio V — Build beyond the editor.">
+<meta property="og:description" content="An independent workspace for the agentic era. Your projects stay on your machine. Your Muse account remains yours.">
+<meta property="og:url" content="https://vinirchaves.github.io/muse-studio-v/">
+<meta property="og:image" content="https://vinirchaves.github.io/muse-studio-v/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Muse Studio V — Build beyond the editor.">
+<meta name="twitter:description" content="An independent workspace for the agentic era.">
+<meta name="twitter:image" content="https://vinirchaves.github.io/muse-studio-v/assets/og-image.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <img class="mark" src="assets/symbol-v.svg" alt="Muse Studio V symbol">
+    <span class="name">Muse Studio V</span>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#status">Status</a>
+      <a href="case-study/">Case study</a>
+      <a href="https://github.com/ViniRChaves/muse-studio-v">GitHub</a>
+      <a href="pt/" lang="pt-BR">PT-BR</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero wrap">
+  <img class="mark" src="assets/symbol-v.svg" alt="The Muse Studio V symbol: a platinum V with a blue wedge">
+  <h1>Muse Studio V</h1>
+  <p class="slogan">Build beyond the editor.</p>
+  <p class="positioning">An independent workspace for the agentic era.</p>
+  <p class="status">Independent · Experimental · Open Source</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/ViniRChaves/muse-studio-v">View on GitHub</a>
+    <a class="btn" href="https://github.com/ViniRChaves/muse-studio-v/releases/latest">Download the latest release</a>
+  </div>
+  <div class="hero-shot">
+    <img src="assets/shots/editor.jpg" alt="The Muse Studio V editor: file tree, Monaco editor with a JavaScript file, integrated terminal and the Muse chat column">
+  </div>
+</div>
+
+<section class="wrap" id="about">
+  <p class="kicker">What it is</p>
+  <h2>A workspace, not just an editor with a chat attached</h2>
+  <p>Muse Studio V is a desktop workspace where a developer and an AI agent build together. It combines a professional code editor, an integrated connection to the user's own Muse account, project memory, permission profiles, a checkpoint timeline, quality tools and creative tools for game development — in one local application.</p>
+  <p>Every project, file and conversation lives on the user's machine. The intelligence comes from the user's own Muse account, connected through a local bridge built on the official Muse Gadget SDK. There is no Muse Studio V cloud, no account to create, and no telemetry.</p>
+</section>
+
+<section class="wrap" id="problem">
+  <p class="kicker">The problem</p>
+  <h2>AI can write the code. Who controls the workspace?</h2>
+  <p>Working with an AI agent usually means scattering the work across browser tabs, chat windows and terminals — with no shared memory of the project, no record of what changed, and no clear boundary around what the agent may touch. The conversation knows things the editor doesn't, and neither one keeps a trustworthy history.</p>
+  <h3>The answer explored here</h3>
+  <p>Put the agent inside a real workspace: one where it sees the same files the developer sees, where its work is recorded as tasks and checkpoints, where permissions are explicit profiles rather than vibes, and where anything it changes can be inspected, compared and restored.</p>
+</section>
+
+<section class="wrap" id="demo">
+  <p class="kicker">Demonstration</p>
+  <h2>See it working</h2>
+  <video class="trailer" controls preload="metadata" poster="assets/trailer-poster.jpg">
+    <source src="assets/trailer.mp4" type="video/mp4">
+    Your browser does not support the video tag. Watch the trailer on <a href="https://github.com/ViniRChaves/muse-studio-v">GitHub</a>.
+  </video>
+  <div class="shots" style="margin-top:26px">
+    <figure class="shot"><img src="assets/shots/home.jpg" alt="Home screen with recent projects and bridge status" loading="lazy"><figcaption>Home — projects, activity and live bridge status</figcaption></figure>
+    <figure class="shot"><img src="assets/shots/chat.jpg" alt="Integrated Muse chat answering a question about the open project" loading="lazy"><figcaption>Integrated chat — Muse answers about the real project</figcaption></figure>
+    <figure class="shot"><img src="assets/shots/agent-layout.jpg" alt="Agent layout with sessions and tasks" loading="lazy"><figcaption>Agent layout — sessions, modes and tasks</figcaption></figure>
+    <figure class="shot"><img src="assets/shots/time-machine.jpg" alt="Time Machine timeline with checkpoints and restore actions" loading="lazy"><figcaption>Time Machine — checkpoints, Git, builds and exports in one timeline</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="features">
+  <p class="kicker">Features</p>
+  <h2>What is inside</h2>
+  <div class="grid">
+    <div class="card"><h3>Professional editor</h3><p>Monaco editor with tabs, split layouts, command palette, global search, a real problems panel, Git decorations and a built-in preview — a workbench in the tradition of modern IDEs.</p></div>
+    <div class="card"><h3>Your own Muse, integrated</h3><p>Chat and agent sessions run against your own Muse account through a local bridge built on the official Muse Gadget SDK. Multiple parallel sessions per project, nine working modes, attachments and conversation export.</p></div>
+    <div class="card"><h3>Context Engine &amp; project memory</h3><p>Full-text search across the project (FTS5), a persistent memory per project and automatic context assembly, so the agent works with the project's real content instead of guesses.</p></div>
+    <div class="card"><h3>Guardian 2.0</h3><p>Permission profiles — readonly, workspace, developer, administrative, custom — enforced at the single point where the interface calls the system, with an audit log of sensitive operations and denials.</p></div>
+    <div class="card"><h3>Time Machine 2.0</h3><p>Content-addressed checkpoints with SHA-256 deduplication, integrity verification, staged and journaled restore, selective file restore, diffs, retention and garbage collection. Automatic checkpoints are created before agent tasks.</p></div>
+    <div class="card"><h3>Real terminal</h3><p>A true PTY terminal (ConPTY on Windows) with xterm rendering, alongside the classic line terminal — run your builds and tests where you code.</p></div>
+    <div class="card"><h3>Quality Lab</h3><p>Detects and runs the project's own test commands, keeps a run history and flags regressions, so quality is a habit of the workspace, not an afterthought.</p></div>
+    <div class="card"><h3>Export Center</h3><p>Exports projects as verified ZIP archives with a manifest. A built-in scan looks for secrets first — findings are shown masked only, and the export waits for your explicit confirmation.</p></div>
+    <div class="card"><h3>Game Studio &amp; Pixel Art</h3><p>A creative wing for indie development: pixel art editor with layers and animation frames, spritesheet export, tilesets and asset packs for your projects.</p></div>
+    <div class="card"><h3>Skills</h3><p>Reusable capabilities the agent can run inside a project — from code review to data work — managed in a dedicated Skill Engine.</p></div>
+    <div class="card"><h3>Three interface languages</h3><p>The interface speaks PT-BR, English and Spanish. Persisted identifiers are never translated, so your data stays exactly as it was written.</p></div>
+    <div class="card"><h3>Five themes</h3><p>Dark, Light, Midnight, OLED and Custom themes with five accent colors — every theme and accent combination passes WCAG AA contrast for text.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="architecture">
+  <p class="kicker">Architecture</p>
+  <h2>Local by design</h2>
+  <div class="diagram"><b>You</b>
+  ↕
+<b>Muse Studio V</b>  (editor · memory · Guardian · Time Machine)
+  ↕  local files, on your machine only
+<b>Local bridge</b>  (a small watcher process in a folder you control)
+  ↕
+<span class="b">Official Muse Gadget SDK</span>
+  ↕
+<b>Your own Muse account</b></div>
+  <p style="margin-top:18px">The bridge is a folder of plain files — inbox, outbox, status, heartbeat — that you can inspect at any time. The application contains no Muse credentials and no embedded tokens. Each user installs the official SDK, pairs their own account on their own machine, and can revoke that pairing whenever they wish.</p>
+  <p>Muse Studio V does not use unofficial Muse APIs, does not extract browser cookies, does not automate the Muse web interface, and does not run model inference locally — responses come from the user's own Muse service, through their own paired connection.</p>
+</section>
+
+<section class="wrap" id="security">
+  <p class="kicker">Security &amp; privacy</p>
+  <h2>Control you can point at</h2>
+  <p><strong>Guardian</strong> controls the operations that Muse Studio V itself mediates — what the interface may read, write, delete or execute, per profile, with an audit trail. It is deliberately not described as a sandbox: it does not isolate the operating system, and it does not restrict what you or other programs do outside the application.</p>
+  <p><strong>Privacy</strong> is structural: projects and conversations are stored locally in your user profile; the application sends no telemetry (the source is public — verify it); exports are scanned for secrets before they are written; and checkpoints automatically exclude credential files.</p>
+  <p><strong>The Muse connection</strong> is yours: your account, your pairing, your revocation. The project is independent and experimental, and it is not affiliated with or endorsed by Meta.</p>
+  <div class="shots">
+    <figure class="shot"><img src="assets/shots/guardian.jpg" alt="Guardian permission profile settings" loading="lazy"><figcaption>Guardian — permission profiles and audit options</figcaption></figure>
+    <figure class="shot"><img src="assets/shots/export-center.jpg" alt="Export Center with preview and secret warnings" loading="lazy"><figcaption>Export Center — preview before anything is written</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="creative">
+  <p class="kicker">Creative tools</p>
+  <h2>More than code</h2>
+  <p>The same workspace that hosts your services and tools also hosts a Game Studio: a pixel art editor with layers, palettes and animation frames, spritesheet and asset-pack export, and project templates for games. Prototyping a sprite next to the code that will move it turns out to be a pleasant way to work.</p>
+  <div class="shots">
+    <figure class="shot"><img src="assets/shots/game-studio.jpg" alt="Game Studio view" loading="lazy"><figcaption>Game Studio</figcaption></figure>
+    <figure class="shot"><img src="assets/shots/pixel-art-editor.jpg" alt="Pixel art editor with a sprite in progress" loading="lazy"><figcaption>Pixel Art Editor — layers, palettes, frames</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <p class="kicker">Installation</p>
+  <h2>Run it yourself</h2>
+  <ul class="clean">
+    <li><strong>Windows 10 or 11.</strong> Download the installer from the <a href="https://github.com/ViniRChaves/muse-studio-v/releases/latest">latest release</a> — it installs the application from the <em>App</em> folder that ships with the source (see the README for the exact layout).</li>
+    <li><strong>Your own Muse account.</strong> Install the official Muse Gadget SDK and pair your account, following the repository's bridge guide. The application never asks for your password.</li>
+    <li><strong>Or build from source.</strong> The repository includes full build instructions; the interface text explains every step, including the vendored editor components.</li>
+  </ul>
+  <p>Current version: <strong>6.1.0 (FOUNDATION)</strong> — Electron 45.5.0, with 570 automated tests and a real end-to-end run of the twenty main flows behind it.</p>
+</section>
+
+<section class="wrap" id="status">
+  <p class="kicker">Project status</p>
+  <h2>Where it stands, honestly</h2>
+  <table class="status-table">
+    <tr><th style="width:26%">Area</th><th>Status</th></tr>
+    <tr><td>Application</td><td>Version 6.1.0 installed and validated on the author's machine, including a rehearsed rollback to 6.0.0 and back, with data intact.</td></tr>
+    <tr><td>Tests</td><td>570 automated tests passing on Linux (44 test files); twenty end-to-end flows exercised for real against the installed build, plus two negative scenarios (path escape refused; export with a planted secret blocked).</td></tr>
+    <tr><td>Muse integration</td><td>Real replies verified through the local bridge and the official Muse Gadget SDK. The SDK is not a developer platform, so this integration is experimental by nature.</td></tr>
+    <tr><td>Distribution</td><td>Source and installer published on GitHub. The portable ZIP (~104 MB) is documented in the README rather than attached to the release.</td></tr>
+    <tr><td>Known limits</td><td>Restore is staged and journaled, not globally atomic. Some long help texts remain in PT-BR in all languages. Graphical and audio behaviour were validated by the author, not by automated rendering tests.</td></tr>
+  </table>
+  <h3>Roadmap</h3>
+  <ul class="clean">
+    <li><strong>Continuous integration on GitHub</strong> — the workflows are written and validated locally; publishing them waits on a token permission.</li>
+    <li><strong>A smoother first-run pairing</strong> for the Muse bridge.</li>
+    <li><strong>Wider language coverage</strong> for help texts and reports.</li>
+    <li><strong>Public technical demos</strong> of the agent workflows.</li>
+  </ul>
+</section>
+
+<section class="wrap" id="faq">
+  <p class="kicker">FAQ</p>
+  <h2>Questions, answered plainly</h2>
+  <details class="faq"><summary>Is Muse Studio V an official Meta product?</summary><p>No. It is an independent, experimental open-source project. It is not affiliated with, endorsed by, or sponsored by Meta.</p></details>
+  <details class="faq"><summary>Does it give me access to Muse for free?</summary><p>No. You use your own Muse account, with its own limits and terms. The application adds a workspace around the account you already have; it does not change what your account includes.</p></details>
+  <details class="faq"><summary>Does the MIT license cover the Muse service?</summary><p>No. The MIT license covers this project's code only. The Muse service, the Muse Gadget SDK and your account remain governed by their own terms.</p></details>
+  <details class="faq"><summary>Where do my projects and conversations live?</summary><p>On your machine, in your user profile. The application has no cloud backend and sends no telemetry.</p></details>
+  <details class="faq"><summary>Can I revoke the Muse connection?</summary><p>Yes — the pairing belongs to your account and your machine. Remove the pairing and the bridge simply has nothing to talk to.</p></details>
+  <details class="faq"><summary>Is Guardian a sandbox?</summary><p>No. Guardian controls the operations the application itself performs, under the profile you choose, and logs the sensitive ones. It does not isolate your operating system.</p></details>
+  <details class="faq"><summary>Which platforms are supported?</summary><p>Windows 10/11 today (Electron). The codebase also runs its full automated suite on Linux.</p></details>
+</section>
+
+<section class="wrap" id="author">
+  <p class="kicker">About the author</p>
+  <h2>Built in Brazil, in the open</h2>
+  <p>I'm Vinícius, a builder from Brazil. I created Muse Studio V to explore a question: what happens when the workspace stops being just an editor and becomes an environment where a developer and an AI agent can build together — with memory, control and a real history of everything that was done? This project was developed in collaboration with Muse AI and is an independent experiment in the future of agentic development.</p>
+  <p>Read the full story in the <a href="case-study/">case study</a>, or follow the work on <a href="https://github.com/ViniRChaves/muse-studio-v">GitHub</a>.</p>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <span><strong style="color:var(--platinum)">Muse Studio V</strong> — Build beyond the editor.</span>
+    <span>Independent · Experimental · Open Source (MIT, code only)</span>
+    <span><a href="https://github.com/ViniRChaves/muse-studio-v">Repository</a> · <a href="https://github.com/ViniRChaves/muse-studio-v/releases">Releases</a> · <a href="case-study/">Case study</a> · <a href="pt/">Versão em português</a></span>
+    <span>Not affiliated with or endorsed by Meta. Muse and the Muse Gadget SDK belong to their respective owners.</span>
+  </div>
+</footer>
+</body>
+</html>
