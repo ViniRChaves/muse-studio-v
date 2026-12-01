@@ -4,11 +4,11 @@
 
 # Muse Studio V
 
-### *Develop without limits.*
+### *Build beyond the editor.*
 
-A complete desktop development environment — editor, files, Git, terminal and tools — with **Muse as the agent**, connected to your own account through a local bridge built on the official Muse Gadget SDK. No paid APIs, no third-party models, no sending your code to unknown servers: inference runs in your Muse, on your PC.
+An independent, open-source desktop IDE with experimental Muse integration, project memory, agentic workflows, and creative tools.
 
-![version](https://img.shields.io/badge/version-6.1.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-570%2F570-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
+![version](https://img.shields.io/badge/version-6.1.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-47%20files%20green-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
 
 **[Leia em Português (Brasil) →](README.pt-BR.md)**
 
@@ -22,9 +22,11 @@ A complete desktop development environment — editor, files, Git, terminal and 
 
 ## What it is
 
-**Muse Studio V** is a desktop IDE for Windows built on Electron 45 and the Monaco editor (the same core as VS Code). The difference: the agent panel talks to **your Muse** through a local file-based bridge, using the **official Muse Gadget SDK** — the same mechanism that lets Muse operate paired devices. You open a project, describe the task, and Muse works with its own tools on your account, while the app handles files, safety checkpoints, Git, exports and organization.
+**Muse Studio V** is a cross-platform desktop IDE (Windows, macOS and Linux) built on Electron 45 and the Monaco editor (the same core as VS Code). The difference: the agent panel talks to **your Muse** through a local file-based bridge, using the **official Muse Gadget SDK** — the same mechanism that lets Muse operate paired devices. You open a project, describe the task, and Muse works with its own tools on your account, while the app handles files, safety checkpoints, Git, exports and organization.
 
 The project started as a personal tool and was rebuilt over several generations (3.0 → 4.0 NEXUS → 5.0 ASCENSION → **V**). The **FOUNDATION update (6.1.0)** consolidated the base: Electron moved to a security-supported line, Guardian 2.0, Time Machine 2.0, Bridge 3.0, a real PTY terminal, secret detection on exports, and real end-to-end tests of the main flows.
+
+The **PUBLIC READY update (6.2.0)** makes the project installable by anyone: a three-OS CI matrix, a Platform Adapter, self-contained installers and packages for Windows, macOS and Linux, a first-run Setup Wizard, an Explore Mode that needs no Muse account, an Agent Review Center for checkpoint diffs and per-file restore, a Connection Doctor, an Update Center, and a modular Agent Provider Interface with the Muse Gadget Adapter as its only implementation. Platform support is stated honestly in [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) — a generated build is never presented as a validated platform.
 
 ## Features
 
@@ -32,7 +34,7 @@ The project started as a personal tool and was rebuilt over several generations 
 - Activity bar, 9 professional menus (File, Edit, View, Project, Agents, Terminal, Tools, Export, Help), Command Center (Ctrl+K) and a status bar with real data (bridge, project, Git, tasks, problems, cursor).
 - Layouts: Agent, IDE, Preview, Game Studio and Focus; resizable panels with per-project saved state; chat on the right or the left; **F11 = native fullscreen**.
 - **Interface language**: Português (BR), English or Español (Settings → General), without changing the identifiers stored in your data.
-- A **first-run card** on first launch: bridge status, first project, and where your data lives.
+- A **Setup Wizard** on first launch: platform detection, Muse connection (or Explore Mode without an account), first project and quick preferences — in Português, English and Español.
 
 **Editor (Monaco 0.45)**
 - Tabs with pin/dirty/split, clickable breadcrumbs, document outline, Markdown and page preview.
@@ -51,7 +53,7 @@ The project started as a personal tool and was rebuilt over several generations 
 - A line terminal (CMD/PowerShell/Bash) and a **real PTY terminal** (ConPTY on Windows, xterm.js): interactive sessions, ANSI colors, resizing, Ctrl+C.
 
 **Tool centers**
-Agent Teams (editable roles), Memory & Context Engine (FTS5), Skills & Extensions with a Skill Factory, local Automations, an Export Center (with **possible-secret detection** and confirmation before exporting), Build & Release, Quality Lab, Visual Intelligence, Performance Lab, a Diagnostics Center, Time Machine and a Task Center with long tasks in chained steps (~600 s per send).
+Agent Teams (editable roles), Memory & Context Engine (FTS5), Skills & Extensions with a Skill Factory, local Automations, an Export Center (with **possible-secret detection** and confirmation before exporting), Build & Release, Quality Lab, Visual Intelligence, Performance Lab, a Diagnostics Center with a **Connection Doctor** and an **Update Center**, an **Agent Review Center**, Time Machine and a Task Center with long tasks in chained steps (~600 s per send).
 
 **"Studio V" Design System**
 - Semantic tokens and **5 themes** applied everywhere, including Monaco: Studio Dark, Studio Light, Studio Midnight, Studio OLED and Studio Custom (your own color).
@@ -69,14 +71,14 @@ flowchart LR
 ```
 
 - The app writes tasks into a local folder; a small Node watcher delivers each task to your Muse with the official `musegadget` CLI, in a per-project session of its own, and returns the reply.
-- **Everything is local**: no server, no open ports, no API keys in the code. Authentication is your Muse account's and your paired device's.
+- **The bridge is local**: task files live on this machine; the project runs no server, opens no ports and stores no API keys in the code. Authentication is your Muse account's and your paired device's.
 - This repository **contains nobody's credentials, tokens or connections** — every user connects **their own** Muse (steps below).
 
 ## Use it with your own Muse
 
 Prerequisites: a **Muse** account, the Muse app, the **Muse Gadget SDK** installed on your PC with the **PC paired as a gadget** on your account (on Windows, WSL2), and **Node.js**.
 
-1. **Create the bridge folder** — the app uses `<your-home>/Desktop/Desktop/MUSE-STUDIO/bridge`. You don't need to create the subfolders: the watcher creates `inbox`, `outbox`, `status`, `cancel`, `sessions`.
+1. **Create the bridge folder** — the app detects the bridge folder automatically (Platform Adapter); the historical default on the author's machine was `<your-home>/Desktop/Desktop/MUSE-STUDIO/bridge`. You don't need to create the subfolders: the watcher creates `inbox`, `outbox`, `status`, `cancel`, `sessions`.
 2. **Copy the watcher** [`bridge/bridge-watcher.js`](bridge/bridge-watcher.js) into the `bridge` folder.
 3. **Start the watcher** in the environment where the Gadget SDK lives (WSL/Linux):
    ```sh
@@ -89,13 +91,20 @@ Prerequisites: a **Muse** account, the Muse app, the **Muse Gadget SDK** install
 
 Problems? Check `bridge/watcher.log`, `heartbeat.json`, and whether your gadget is online in the Muse app. The application starts and works **without the bridge** for everything local (editor, files, terminal, Git, checkpoints).
 
-## Installation (Windows)
+## Download and install
 
-On this repository's **Releases** page:
+Installers and packages are built by CI for every release — get them from the **Releases** page and verify the published SHA-256 checksums:
 
-- **`Instalar-Muse-Studio-V.exe`** — the installer (source in [`installer/`](installer/README.md), with documented reproducible compilation). It copies the `App` folder next to it into `%LOCALAPPDATA%\Programs\Muse Studio Nexus`, creates the "Muse Studio V" shortcuts and registers uninstallation. Place it next to the `App` folder and run it.
-- Your data lives in `%APPDATA%\muse-studio` — **updates never delete it**.
-- The executable is not digitally signed: SmartScreen may ask for confirmation on first run.
+| Platform | Downloads |
+|---|---|
+| Windows 10/11 (x64) | `Muse-Studio-V-Windows-Setup.exe` (installer) · `Muse-Studio-V-Windows-Portable.zip` |
+| macOS (Apple Silicon) | `Muse-Studio-V-macOS-arm64.dmg` · `.zip` |
+| macOS (Intel) | `Muse-Studio-V-macOS-x64.dmg` · `.zip` |
+| Linux (x64) | `Muse-Studio-V-Linux-x86_64.AppImage` · `Muse-Studio-V-Linux-amd64.deb` · `Muse-Studio-V-Linux-x86_64.tar.gz` |
+
+Honest status (details in [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md)): Windows is the validated platform; macOS and Linux builds are experimental. Builds are **not code-signed**: Windows SmartScreen and macOS Gatekeeper will warn on first launch. Your data lives in the per-OS app data folder (`%APPDATA%\muse-studio` on Windows) — **updates never delete it**.
+
+The legacy 6.1 installer (`Instalar-Muse-Studio-V.exe`, source in [`installer/`](installer/README.md)) remains available on the v6.1.0 release.
 
 ## Run from source
 
@@ -144,7 +153,7 @@ The full list is under **Help → Keyboard shortcuts** in the app; application s
 cd src && npm test
 ```
 
-**570 automated tests** (core, Guardian, Time Machine, bridge, secret detection/export, PTY, i18n, measured contrast, interface and privacy contracts, adversarial audit), all green, plus a **real E2E** of the 20 main flows driven over CDP against the actual application — including a real task to Muse with a verified file change (`docs/FOUNDATION_QUALITY_LAB.md`, harness in `src/tests/ql/`). The honest classification of the suites (contract vs behavioral vs measurement, simulated vs real) is in that document.
+**47 automated test files** (core, Guardian, Time Machine, bridge, secret detection/export, PTY, i18n, measured contrast, interface and privacy contracts, adversarial audit), all green, plus a **real E2E** of the 20 main flows driven over CDP against the actual application — including a real task to Muse with a verified file change (`docs/FOUNDATION_QUALITY_LAB.md`, harness in `src/tests/ql/`). The honest classification of the suites (contract vs behavioral vs measurement, simulated vs real) is in that document.
 
 ## Repository structure
 
@@ -170,6 +179,7 @@ cd src && npm test
 - No response streaming and no token/model metrics — the Gadget SDK does not expose them; each bridge send is limited to ~600 s (long tasks advance in chained steps).
 - The Guardian controls IDE-mediated operations; it is **not** a sandbox over the actions Muse itself performs on the paired device through the Gadget SDK (see `docs/FOUNDATION_GUARDIAN.md`).
 - The executable is unsigned; the `.exe` file icon in Explorer is Electron's default (shortcuts, window and taskbar use the V symbol).
+- macOS and Linux builds are experimental (see the platform matrix); the Muse integration is validated end to end only on Windows (WSL2 route).
 - Some flows with native Windows dialogs (saving the export ZIP, choosing a folder) require the interactive session; the automated verification of those points is recorded as such in the reports.
 - Use of the Gadget SDK is governed by the SDK's own terms and is intended for the user's own Muse account (see `docs/FOUNDATION_GADGET_SDK.md`).
 
