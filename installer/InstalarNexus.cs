@@ -75,7 +75,7 @@ public class InstalarNexus : Form
             string startMenu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs");
             Shortcut(startMenu, exe, icon);
             using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MuseStudioNexus"))
-            { k.SetValue("DisplayName", "Muse Studio V"); k.SetValue("DisplayVersion", "6.0.0"); k.SetValue("InstallLocation", TargetDir); k.SetValue("UninstallString", "cmd /c rmdir /s /q \"" + TargetDir + "\""); }
+            { k.SetValue("DisplayName", "Muse Studio V"); k.SetValue("DisplayVersion", "6.1.0"); k.SetValue("InstallLocation", TargetDir); k.SetValue("UninstallString", "cmd /c rmdir /s /q \"" + TargetDir + "\""); }
             bar.Value = 100; status.Text = "Instalação concluída.";
             if (auto) { Environment.Exit(0); }
             if (launch.Checked && File.Exists(exe)) Process.Start(exe);

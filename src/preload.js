@@ -1,5 +1,5 @@
 'use strict';
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('studio', {
   status: () => ipcRenderer.invoke('studio:status'),
   projects: () => ipcRenderer.invoke('studio:projects'),
@@ -28,7 +28,7 @@ contextBridge.exposeInMainWorld('studio', {
   longControl: (id, action) => ipcRenderer.invoke('studio:long-control', id, action),
   tasksGlobal: () => ipcRenderer.invoke('studio:tasks-global'),
   exportPreview: (pid, scope) => ipcRenderer.invoke('studio:export-preview', pid, scope),
-  exportZip: (pid, scope) => ipcRenderer.invoke('studio:export-zip', pid, scope),
+  exportZip: (pid, scope, ackSecrets) => ipcRenderer.invoke('studio:export-zip', pid, scope, ackSecrets === true),
   exportConversation: (pid, sessionId, format) => ipcRenderer.invoke('studio:export-conversation', pid, sessionId, format),
   exportAssets: (pid) => ipcRenderer.invoke('studio:export-assets', pid),
   exportsHistory: () => ipcRenderer.invoke('studio:exports-history'),
@@ -69,6 +69,11 @@ contextBridge.exposeInMainWorld('studio', {
   termInterrupt: (id) => ipcRenderer.invoke('studio:term-interrupt', id),
   termClose: (id) => ipcRenderer.invoke('studio:term-close', id),
   termList: () => ipcRenderer.invoke('studio:term-list'),
+  termPtyAvailable: () => ipcRenderer.invoke('studio:term-pty-available'),
+  termPtyOpen: (cwd, cols, rows) => ipcRenderer.invoke('studio:term-pty-open', cwd, cols, rows),
+  termPtyWrite: (id, data) => ipcRenderer.invoke('studio:term-pty-write', id, data),
+  termPtyResize: (id, cols, rows) => ipcRenderer.invoke('studio:term-pty-resize', id, cols, rows),
+  termPtyClose: (id) => ipcRenderer.invoke('studio:term-pty-close', id),
   gitStatus: (root) => ipcRenderer.invoke('studio:git-status', root),
   gitDiff: (root) => ipcRenderer.invoke('studio:git-diff', root),
   gitShow: (root, rel) => ipcRenderer.invoke('studio:git-show', root, rel),
@@ -89,6 +94,11 @@ contextBridge.exposeInMainWorld('studio', {
   checkpoints: (pid) => ipcRenderer.invoke('studio:checkpoints', pid),
   checkpointCreate: (pid, root, label) => ipcRenderer.invoke('studio:checkpoint-create', pid, root, label),
   checkpointRestore: (pid, root, id) => ipcRenderer.invoke('studio:checkpoint-restore', pid, root, id),
+  checkpointVerify: (pid, id) => ipcRenderer.invoke('studio:checkpoint-verify', pid, id),
+  checkpointDiff: (pid, root, id) => ipcRenderer.invoke('studio:checkpoint-diff', pid, root, id),
+  checkpointRestoreFile: (pid, root, id, rel) => ipcRenderer.invoke('studio:checkpoint-restore-file', pid, root, id, rel),
+  checkpointRemove: (pid, id) => ipcRenderer.invoke('studio:checkpoint-remove', pid, id),
+  checkpointPrune: (pid) => ipcRenderer.invoke('studio:checkpoint-prune', pid),
   tools: () => ipcRenderer.invoke('studio:tools'),
   toolLaunch: (exe) => ipcRenderer.invoke('studio:tool-launch', exe),
   chatHistory: (pid, sid) => ipcRenderer.invoke('studio:chat-history', pid, sid),
@@ -145,6 +155,9 @@ contextBridge.exposeInMainWorld('studio', {
   devLogs: (root) => ipcRenderer.invoke('studio:devserver-logs', root),
   openExternal: (p) => ipcRenderer.invoke('studio:open-external', p),
   openUrl: (u) => ipcRenderer.invoke('studio:open-url', u),
+  getPathForFile: (f) => webUtils.getPathForFile(f),
+  guardianGet: () => ipcRenderer.invoke('studio:guardian-get'),
+  guardianSet: (profile, custom) => ipcRenderer.invoke('studio:guardian-set', profile, custom),
   tasksHistory: () => ipcRenderer.invoke('studio:tasks-history'),
   bridgeEnsure: () => ipcRenderer.invoke('studio:bridge-ensure'),
   bridgeDiag: () => ipcRenderer.invoke('studio:bridge-diag'),
@@ -168,6 +181,8 @@ contextBridge.exposeInMainWorld('studio', {
   pickFile: () => ipcRenderer.invoke('studio:pick-file'),
   onFsChanged: (cb) => ipcRenderer.on('fs:changed', (_e, d) => cb(d)),
   onTermData: (cb) => ipcRenderer.on('term:data', (_e, d) => cb(d)),
+  onTermPtyData: (cb) => ipcRenderer.on('term:pty-data', (_e, d) => cb(d)),
+  onTermPtyExit: (cb) => ipcRenderer.on('term:pty-exit', (_e, d) => cb(d)),
   onTermExit: (cb) => ipcRenderer.on('term:exit', (_e, d) => cb(d)),
   onDevLog: (cb) => ipcRenderer.on('devserver:log', (_e, d) => cb(d))
 });

@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(R, 'app.js'), 'utf8');
 const css = fs.readFileSync(path.join(R, 'style.css'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-ok('versao do pacote e 6.0.0 (geracao Muse Studio V)', pkg.version === '6.0.0');
+ok('versao do pacote e 6.1.0 (geracao Muse Studio V, release FOUNDATION)', pkg.version === '6.1.0');
 ok('marca Muse Studio V no cabecalho e no titulo (fonte unica: brand.js)', html.includes('<title>Muse Studio V</title>') && html.includes('Muse Studio V') && !html.includes('ASCENSION') && fs.existsSync(path.join(__dirname, '..', 'core', 'brand.js')));
 ok('Centro existe com os 6 separadores dedicados', html.includes('id="hub"') && ['inicio', 'agentes', 'memoria', 'skills', 'automacoes', 'testes'].every(t => html.includes('data-ht="' + t + '"')));
 ok('Centro renderiza cada area com dados reais (funcoes por separador)', ['agentes', 'memoria', 'skills', 'automacoes', 'testes'].every(t => app.includes("hubTab === '" + t + "'")) && app.includes('window.studio.teamsRoles') && app.includes('window.studio.memoryHealth') && app.includes('window.studio.automationList') && app.includes('window.studio.qualityRuns'));

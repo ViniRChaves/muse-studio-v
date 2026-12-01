@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to Muse Studio V are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
+
+## [6.1.0] — FOUNDATION — 2026-12-01
+
+### Changed
+- **Electron 33.2.1 → 45.5.0** (Chromium 156, Node 24): the 33 line was end-of-life; 45 is a security-supported line. `better-sqlite3` 13.2.0 (N-API) and `@lydell/node-pty` 1.1.0 power the native parts. `npm audit`: 0 vulnerabilities.
+- Startup measured with the app's own instrument: 862 ms (baseline) → 401–532 ms across measured launches on the same machine.
+
+### Added
+- **Guardian 2.0** — permission profiles (Read Only, Workspace, Developer, Administrative, Custom) enforced at the single IPC choke point, with an append-only local audit log (metadata only, rotation at 1 MB) for sensitive operations and denials.
+- **Time Machine 2.0** — checkpoints rewritten: per-file SHA-256 manifests, a content-addressed blob store with deduplication, integrity verification, staged restore with a mandatory safety checkpoint, selective per-file restore, diff by hash, retention + garbage collection, and a restore journal. Credential files are excluded by policy.
+- **Bridge 3.0** — persistent deduplication by full task identity, atomic status writes, a watchdog with honest timeout states, cancellation that distinguishes "before send" from "after send", a bounded queue, and per-task attempt tracking.
+- **Real PTY terminal** — ConPTY on Windows via `@lydell/node-pty`, xterm.js tabs alongside the line terminal; open is Guardian-gated (`exec`).
+- **Export Center privacy** — content-based secret detection (masked findings only) on export previews; exports with possible secrets require explicit confirmation in the UI and are blocked at the IPC layer without it.
+- **Interface language option** — Português (BR) / English / Español in Settings, applied through a translation layer that never touches persisted identifiers.
+- **First-run card** on the Home screen: live bridge status, first project, and where data lives; dismissible and persisted.
+- **Quality Lab E2E** — the 20 main flows exercised for real over CDP against the running app, including a real Muse task with a verified file change (`docs/FOUNDATION_QUALITY_LAB.md`, harness in `src/tests/ql/`).
+
+### Fixed
+- WCAG contrast: accent-as-text now measures ≥ 4.5:1 in every theme × accent combination (previously as low as 2.92:1); text remains ≥ 7:1. Guarded by an automated measurement test.
+- Settings checkbox rows no longer push their labels away from the checkbox.
+- Build: the distribution no longer ships better-sqlite3's C sources (`deps/`, ~10 MB).
+- Privacy: personal identifiers that had reached the public tree in test fixtures and old docs were scrubbed and republished; gitleaks config, a pre-commit hook and a CI secret-scan were added (full record in `docs/PRIVACY_AUDIT_2026-12-01.md`).
+
+### Security
+- Secret scanning (gitleaks) over the full history and tree: no real credential was ever published; prevention is now layered (`.gitignore`, `.gitleaks.toml`, pre-commit hook, GitHub Secret Scanning + Push Protection, CI workflow).
+
+## [6.0.0] — Muse Studio V — 2026-12-01
+
+- New name and identity: **Muse Studio V** ("Develop without limits."), original V symbol, "Studio V" design system with semantic tokens and 5 themes (Dark, Light, Midnight, OLED, Custom).
+- VS Code-style workbench: activity bar, 9 menus, real status bar, Home with project lists, a real Problems tab, Git decorations in the tree, full pt-BR interface.
+- F11 native fullscreen; VS Code-style editor actions on both Monaco editors.
+- 403 automated tests; installed over 5.0.1 with data and settings preserved.
+
+## [5.0.1] — 2026-12-01
+- Fix: Paint's "version.png" misdetection in tool detection (GUI tools are presence-only, never executed for detection).
+
+## [5.0.0] — ASCENSION — 2026-12-01
+- Templates, workspaces, verified ZIP engine, Export Center, Build & Release Center, long tasks, extensions. 314 tests.
+
+## [4.1.0] — INTELLIGENCE — 2026-12-01
+- Context Engine (FTS5), agent teams, memory, diagnostics center. 224 tests.
+
+## [4.0.0] — NEXUS — 2026-11-30
+- First consolidated generation of the Studio line: workbench, bridge to Muse via the Gadget SDK, Guardian, Time Machine, skills. 131 tests.

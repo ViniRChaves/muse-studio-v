@@ -29,10 +29,10 @@
   --bg-hover: #E8E8E8; --bg-active: #DCDCDC; --bg-selection: #D6E4F8;
   --bg-tab-active: #FFFFFF; --bg-tab-inactive: #ECECEC;
   --fg: #1F1F1F; --fg-strong: #000000; --fg-secondary: #616161; --fg-disabled: #A8A8A8;
-  --fg-on-accent: #FFFFFF; --fg-link: #3B6FD4;
-  --border: #E0E0E0; --border-subtle: #E8E8E8; --border-strong: #C8C8C8; --focus: #3B6FD4;
-  --accent: #3B6FD4; --accent-hover: #2F5FBF; --accent-dim: #B9CFF2;
-  --success: #1E7A34; --warning: #8A6D00; --error: #C72E2E; --info: #3B6FD4;
+  --fg-on-accent: #FFFFFF; --fg-link: #2F5FB8;
+  --border: #E0E0E0; --border-subtle: #E8E8E8; --border-strong: #C8C8C8; --focus: #2F5FB8;
+  --accent: #2F5FB8; --accent-hover: #29529E; --accent-dim: #B9CFF2;
+  --success: #1E7A34; --warning: #8A6D00; --error: #C72E2E; --info: #2F5FB8;
   --badge-bg: #C4C4C4; --badge-fg: #1F1F1F;
   --scrollbar: #C1C1C1; --scrollbar-hover: #A8A8A8;
   --shadow: rgba(0,0,0,0.16);
@@ -87,5 +87,13 @@
    "silver" fica nativo do tema para preservar o contraste do Studio Light) */
 html[data-theme][data-accent="amber"] { --accent: #D97706; --accent2: #E8B34B; --focus: #D97706; }
 html[data-theme][data-accent="green"] { --accent: #1D9E57; --accent2: #3FB96F; --focus: #1D9E57; }
-html[data-theme][data-accent="violet"] { --accent: #8B5CF6; --accent2: #C084FC; --focus: #8B5CF6; }
-html[data-theme][data-accent="rose"] { --accent: #E11D63; --accent2: #FB7185; --focus: #E11D63; }
+html[data-theme][data-accent="violet"] { --accent: #9D74F7; --accent2: #C084FC; --focus: #9D74F7; }
+html[data-theme][data-accent="rose"] { --accent: #F0528C; --accent2: #FB7185; --focus: #F0528C; }
+
+/* FOUNDATION UX — acentos do tema claro: variantes escuras com contraste
+   AA (>= 4.5:1) quando o acento e usado como texto/ligacao/foco. */
+html[data-theme="light"][data-accent="silver"] { --accent: #2F5FB8; --focus: #2F5FB8; }
+html[data-theme="light"][data-accent="amber"] { --accent: #A35B05; --focus: #A35B05; }
+html[data-theme="light"][data-accent="green"] { --accent: #157347; --focus: #157347; }
+html[data-theme="light"][data-accent="violet"] { --accent: #6D3BD1; --focus: #6D3BD1; }
+html[data-theme="light"][data-accent="rose"] { --accent: #BE1256; --focus: #BE1256; }

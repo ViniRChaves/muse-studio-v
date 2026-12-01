@@ -1,0 +1,10 @@
+#!/bin/sh
+# Prevencao local: segredos nos ficheiros staged + testes de privacidade.
+# Ativar: git config core.hooksPath scripts/git-hooks
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact || { echo 'pre-commit: gitleaks bloqueou o commit.'; exit 1; }
+fi
+if command -v node >/dev/null 2>&1 && [ -f src/tests/v10.js ]; then
+  (cd src && node tests/v10.js >/dev/null 2>&1) || { echo 'pre-commit: testes de privacidade (v10) falharam.'; exit 1; }
+fi
+exit 0

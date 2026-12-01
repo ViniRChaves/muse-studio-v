@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="vendor/monaco/vs/editor/editor.main.css">
+<link rel="stylesheet" href="vendor/xterm/xterm.css">
 </head>
 <body>
 <div id="boot">
@@ -37,6 +38,16 @@
 </header>
 <section id="view-welcome">
   <div class="welcome-inner">
+    <div id="firstrun-card" class="fr-card hidden">
+      <h2>Primeiros passos</h2>
+      <p class="muted">Bem-vindo ao Muse Studio V. A aplicação funciona por completo sem conta Muse ligada — a ponte só é necessária para as tarefas do agente.</p>
+      <ol class="fr-steps">
+        <li><strong>Ponte Muse:</strong> <span id="fr-bridge">a verificar…</span> <button class="mini" id="fr-diag">Diagnóstico da ponte</button></li>
+        <li><strong>Primeiro projeto:</strong> crie um projeto novo ou abra uma pasta existente. <button class="mini" id="fr-new">Novo projeto…</button> <button class="mini" id="fr-open">Abrir pasta…</button></li>
+        <li><strong>Os seus dados:</strong> projetos, sessões e configurações ficam nesta máquina, na pasta de dados da aplicação. Nada é enviado sem a ponte.</li>
+      </ol>
+      <button class="primary" id="fr-done">Concluir — não mostrar novamente</button>
+    </div>
     <div class="w-brand"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path d="M5 6 H17 L32 43 L47 6 H59 L38 56 H26 Z" style="fill:var(--fg-strong)"/><path d="M47 6 H59 L43 43 L38 29 Z" fill="#6899ED"/></svg><div><h1>Welcome to Muse Studio V</h1><p class="w-slogan">Develop without limits.</p></div></div>
     <p class="wsub">O seu ambiente de desenvolvimento ligado à <strong>sua conta Muse</strong> — sem APIs pagas, sem outros modelos. As tarefas correm em chats reais da sua conta através da ponte oficial (Gadget SDK).</p>
     <div class="w-cols">
@@ -157,8 +168,8 @@
       <div id="statusbar"><span id="sb-file">—</span><span id="sb-git">git: —</span><span id="sb-watch">monitoramento: —</span><span id="sb-msg"></span></div>
       <div class="splitter-h" id="split-bottom"></div>
       <div id="bottom" style="height:216px">
-        <div class="btabs"><button data-bt="terminal" class="on">Terminal</button><button data-bt="problems">Problemas <span id="prob-count" class="prob-badge hidden">0</span></button><button data-bt="tasks">Tarefas</button><button data-bt="timeline">Linha do tempo</button><button data-bt="git">Git</button><button data-bt="server">Servidor</button><span class="bspacer"></span><button id="btn-term-add">+ terminal</button></div>
-        <div id="bt-terminal" class="bt-panel on"><div id="term-tabs"></div><pre id="term-out"></pre><div class="term-line"><span class="prompt">&gt;</span><input id="term-in" placeholder="Comando na pasta do projeto (cd é lembrado por terminal)"></div></div>
+        <div class="btabs"><button data-bt="terminal" class="on">Terminal</button><button data-bt="problems">Problemas <span id="prob-count" class="prob-badge hidden">0</span></button><button data-bt="tasks">Tarefas</button><button data-bt="timeline">Linha do tempo</button><button data-bt="git">Git</button><button data-bt="server">Servidor</button><span class="bspacer"></span><button id="btn-term-add">+ terminal</button><button id="btn-term-pty">+ PTY</button></div>
+        <div id="bt-terminal" class="bt-panel on"><div id="term-tabs"></div><pre id="term-out"></pre><div class="term-line"><span class="prompt">&gt;</span><input id="term-in" placeholder="Comando na pasta do projeto (cd é lembrado por terminal)"></div><div id="term-pty-wrap" class="hidden"></div></div>
         <div id="bt-problems" class="bt-panel"><div id="problems-list"><p class="muted pad">Sem problemas conhecidos. Os diagnósticos aparecem ao salvar arquivos.</p></div></div>
         <div id="bt-tasks" class="bt-panel"><div id="task-list"></div></div>
         <div id="bt-timeline" class="bt-panel"><div id="timeline"></div></div>
@@ -237,9 +248,15 @@
       <label><input type="checkbox" id="set-autobridge"> Arrancar/reparar a ponte automaticamente</label>
       <label>Instruções personalizadas (acrescentadas a todas as tarefas)<textarea id="set-custom" rows="3" placeholder="Ex.: responde sempre em português; prefere arquivos pequenos…"></textarea></label>
     </fieldset>
+    <fieldset data-scat="guardian"><legend>Guardian — permissoes</legend>
+      <label>Perfil de permissao <select id="set-guardian-profile"><option value="readonly">Somente leitura</option><option value="workspace">Workspace (padrao)</option><option value="developer">Desenvolvedor</option><option value="administrative">Administrativo</option><option value="custom">Personalizado</option></select></label>
+      <div id="set-guardian-custom" style="display:none"></div>
+      <p class="muted">O Guardian controla as operacoes que a IDE executa (ficheiros, terminal, abrir caminhos). As acoes que a Muse faz diretamente no dispositivo pareado nao passam pela IDE e nao sao bloqueadas por estes perfis. Operacoes sensiveis e negacoes ficam registadas na auditoria local.</p>
+      <div class="muted" id="set-guardian-audit" style="white-space:pre-line">auditoria: —</div>
+    </fieldset>
     <fieldset data-scat="geral"><legend>Geral</legend>
       <label><input type="checkbox" id="set-notify"> Notificação do Windows quando uma tarefa termina</label>
-      <label>Idioma <select id="set-lang"><option value="pt-BR">Português (Brasil)</option><option value="en" disabled>English (brevemente)</option></select></label>
+      <label>Idioma <select id="set-lang"><option value="pt-BR">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></label>
       <div class="muted" id="set-bridge">ponte: —</div>
       <button id="set-diag">Diagnóstico da ponte</button>
     </fieldset>
@@ -268,6 +285,8 @@
   <p class="muted">Limites reais: as respostas chegam completas no fim de cada tarefa (sem streaming — o SDK só devolve a resposta final); a identidade do agente é a da sua conta Muse (o SDK não expõe nome do modelo por tarefa); eventos "PONTE" vêm da ponte e "LOCAL" da monitoramento de arquivos deste PC.</p>
   <button class="primary" id="set-close">Fechar</button></div></div>
 <div id="toasts"></div>
+<script src="vendor/xterm/xterm.js"></script>
+<script src="vendor/xterm/addon-fit.js"></script>
 <script src="vendor/monaco/vs/loader.js"></script>
 <section id="diagcenter" class="hidden">
   <div class="hub-box">
@@ -343,6 +362,7 @@
     </div>
   </div>
 </section>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 
 

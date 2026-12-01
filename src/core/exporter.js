@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const zip = require('./zip');
+const secretscan = require('./secretscan');
 const BRAND = require('./brand');
 const EXCLUDE_DIRS = new Set(['node_modules', '.git', '.nexus', 'dist', '.cache', '__pycache__']);
 const SECRET_FILE = /(^|\/)\.env(\..*)?$|(^|\/)id_(rsa|ed25519)(\.pub)?$|\.(pem|key|p12|pfx)$|(^|\/)credentials(\..*)?$|(^|\/)\.npmrc$/i;
@@ -25,17 +26,19 @@ function collect(root, scope) {
     if (size > MAX_FILE) { excluded.push({ rel, reason: 'maior que 25 MB' }); continue; }
     included.push({ rel, size });
   }
-  return { included, excluded, totalBytes: included.reduce((a, f) => a + f.size, 0) };
+  const warnings = [];
+  for (const f of included) { const findings = secretscan.scanFile(path.join(root, f.rel)); if (findings.length) warnings.push({ rel: f.rel, findings }); }
+  return { included, excluded, totalBytes: included.reduce((a, f) => a + f.size, 0), warnings };
 }
 function exportZip(root, destZip, scope, projectName) {
   const c = collect(root, scope || 'completo');
   const entries = []; const manifestFiles = [];
   for (const f of c.included) { const data = fs.readFileSync(path.join(root, f.rel)); const sha = crypto.createHash('sha256').update(data).digest('hex'); manifestFiles.push({ path: f.rel, size: f.size, sha256: sha }); entries.push({ name: f.rel, data }); }
-  const manifest = { app: BRAND.title, kind: 'exportacao-projeto', project: projectName || path.basename(root), scope: scope || 'completo', exportedAt: new Date().toISOString(), files: manifestFiles, excluded: c.excluded };
+  const manifest = { app: BRAND.title, kind: 'exportacao-projeto', project: projectName || path.basename(root), scope: scope || 'completo', exportedAt: new Date().toISOString(), files: manifestFiles, excluded: c.excluded, secretWarnings: c.warnings };
   entries.push({ name: 'MANIFESTO-EXPORTACAO.json', data: JSON.stringify(manifest, null, 2) });
   const buf = zip.createZip(entries);
   fs.mkdirSync(path.dirname(destZip), { recursive: true }); fs.writeFileSync(destZip, buf);
-  return { dest: destZip, files: manifestFiles.length, bytes: c.totalBytes, zipBytes: buf.length, excluded: c.excluded.length, manifest };
+  return { dest: destZip, files: manifestFiles.length, bytes: c.totalBytes, zipBytes: buf.length, excluded: c.excluded.length, warnings: c.warnings, manifest };
 }
 function exportAssets(root, destDir) {
   const c = collect(root, 'assets'); fs.mkdirSync(destDir, { recursive: true }); const copied = [];

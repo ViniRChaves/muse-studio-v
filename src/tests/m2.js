@@ -33,27 +33,32 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   ok('listDir: subnivel com depth 1 e sem deep/c.txt', sub.length === 2 && sub.every(e => e.depth === 1) && !sub.some(e => e.name === 'c.txt'));
   let jail = false; try { F.listDir(proj, '..'); } catch (e) { jail = true; }
   ok('listDir: jail mantem-se fora da raiz', jail);
-  // terminal persistente (bash no ambiente de teste)
+  // terminal persistente (bash no Linux; cmd no Windows — mesmas assercoes,
+  // sintaxe da shell da plataforma; no Windows o interrupt da app renasce a
+  // sessao via respawn, como faz o handler IPC studio:term-interrupt)
+  const WIN = process.platform === 'win32';
   const term = require('../core/term');
   let buf = '';
-  const sess = term.createSession({ cwd: proj, onData: (id, c) => { buf += c; }, onExit: () => {} });
-  term.writeLine(sess.id, 'cd sub');
-  term.writeLine(sess.id, 'pwd');
-  term.writeLine(sess.id, 'echo MARCADOR-$((6*7))');
+  const onDataT = (id, c) => { buf += c; };
+  const sess = term.createSession({ cwd: proj, onData: onDataT, onExit: () => {} });
+  let curId = sess.id;
+  term.writeLine(curId, 'cd sub');
+  term.writeLine(curId, WIN ? 'cd' : 'pwd');
+  term.writeLine(curId, WIN ? 'echo MARCADOR-42' : 'echo MARCADOR-$((6*7))');
   const t0 = Date.now();
   while (!buf.includes('MARCADOR-42') && Date.now() - t0 < 5000) await wait(50);
   ok('terminal: sessao persistente lembra cd (pwd em sub)', buf.includes(path.join(proj, 'sub')));
   ok('terminal: saida em tempo real de comandos sequenciais', buf.includes('MARCADOR-42'));
-  term.writeLine(sess.id, 'sleep 5');
+  term.writeLine(curId, WIN ? 'ping -n 6 127.0.0.1 >nul' : 'sleep 5');
   await wait(150);
-  term.interrupt(sess.id);
-  term.writeLine(sess.id, 'echo DEPOIS-INTERRUPT');
+  if (WIN) { const r = term.interrupt(curId, { onData: onDataT, onExit: () => {} }); if (r && r.id) curId = r.id; } else term.interrupt(curId);
+  term.writeLine(curId, 'echo DEPOIS-INTERRUPT');
   const t1 = Date.now();
   while (!buf.includes('DEPOIS-INTERRUPT') && Date.now() - t1 < 5000) await wait(50);
-  ok('terminal: SIGINT interrompe sleep e a sessao continua viva', buf.includes('DEPOIS-INTERRUPT'));
-  ok('terminal: lista de sessoes', term.list().some(x => x.id === sess.id));
-  term.close(sess.id);
-  ok('terminal: fechar sessao', !term.list().some(x => x.id === sess.id));
+  ok('terminal: interrupt interrompe o comando longo e a sessao continua viva', buf.includes('DEPOIS-INTERRUPT'));
+  ok('terminal: lista de sessoes', term.list().some(x => x.id === curId));
+  term.close(curId);
+  ok('terminal: fechar sessao', !term.list().some(x => x.id === curId));
   console.log('\nRESULTADO M2: ' + pass + ' PASS, ' + fail + ' FAIL');
   if (failures.length) console.log('Falhas:', failures.join(' | '));
   process.exit(fail ? 1 : 0);

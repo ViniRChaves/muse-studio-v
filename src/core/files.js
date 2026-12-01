@@ -8,9 +8,12 @@ const path = require('path');
 const crypto = require('crypto');
 const SKIP = new Set(['node_modules', '.git', 'dist', '.muser']);
 function resolveInside(root, rel) {
+  if (rel && String(rel).includes('\0')) throw new Error('Caminho invalido (byte nulo).');
   const rootAbs = path.resolve(root);
   const abs = path.resolve(rootAbs, rel || '.');
-  if (abs !== rootAbs && !abs.startsWith(rootAbs + path.sep)) throw new Error('Caminho fora da pasta do projeto: ' + rel);
+  const ci = process.platform === 'win32';
+  const cmp = (x) => ci ? x.toLowerCase() : x;
+  if (cmp(abs) !== cmp(rootAbs) && !cmp(abs).startsWith(cmp(rootAbs + path.sep))) throw new Error('Caminho fora da pasta do projeto: ' + rel);
   // Caminho real: se o destino (ou o ancestral existente mais proximo) for um
   // symlink/juncao para fora da raiz real, rejeita.
   let rootReal = rootAbs; try { rootReal = fs.realpathSync(rootAbs); } catch (e) {}

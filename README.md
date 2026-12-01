@@ -6,170 +6,181 @@
 
 ### *Develop without limits.*
 
-Um ambiente de desenvolvimento desktop completo — editor, arquivos, Git, terminal e ferramentas — com a **Muse como agente**, ligado à sua própria conta através da ponte oficial (Muse Gadget SDK). Sem APIs pagas, sem modelos de terceiros, sem enviar o seu código para servidores desconhecidos: a inferência corre na sua Muse, no seu PC.
+A complete desktop development environment — editor, files, Git, terminal and tools — with **Muse as the agent**, connected to your own account through a local bridge built on the official Muse Gadget SDK. No paid APIs, no third-party models, no sending your code to unknown servers: inference runs in your Muse, on your PC.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-6.0.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-33.2.1-47848F) ![testes](https://img.shields.io/badge/testes-403%2F403-1D9E57) ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-F0F0F2)
+![version](https://img.shields.io/badge/version-6.1.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-570%2F570-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
+
+**[Leia em Português (Brasil) →](README.pt-BR.md)**
 
 </div>
 
 ![Muse Studio V — workbench](docsV/shots-v2/v2-projeto.png)
 
-> Captura real da aplicação (tema claro). Mais capturas e comparações antes/depois em [`docsV/quality-lab/`](docsV/quality-lab/index.html).
+> A real capture of the application (light theme). More captures and before/after comparisons in [`docsV/quality-lab/`](docsV/quality-lab/index.html).
 
 ---
 
-## O que é
+## What it is
 
-O **Muse Studio V** é uma IDE desktop para Windows construída sobre Electron 33 e o editor Monaco (o mesmo núcleo do VS Code). A diferença: o painel de agente fala com a **sua Muse** através de uma ponte local por arquivos, usando o **Muse Gadget SDK oficial** — o mesmo mecanismo que permite à Muse operar dispositivos pareados. Você abre um projeto, descreve a tarefa, e a Muse trabalha com as ferramentas dela na sua conta, enquanto a app trata de arquivos, checkpoints de segurança, Git, exportações e organização.
+**Muse Studio V** is a desktop IDE for Windows built on Electron 45 and the Monaco editor (the same core as VS Code). The difference: the agent panel talks to **your Muse** through a local file-based bridge, using the **official Muse Gadget SDK** — the same mechanism that lets Muse operate paired devices. You open a project, describe the task, and Muse works with its own tools on your account, while the app handles files, safety checkpoints, Git, exports and organization.
 
-O projeto nasceu como ferramenta pessoal e foi reconstruído ao longo de várias gerações (3.0 → 4.0 NEXUS → 5.0 ASCENSION → **V**). Esta versão é um redesign completo de identidade, design system e experiência — sem reescrever o núcleo que já funcionava.
+The project started as a personal tool and was rebuilt over several generations (3.0 → 4.0 NEXUS → 5.0 ASCENSION → **V**). The **FOUNDATION update (6.1.0)** consolidated the base: Electron moved to a security-supported line, Guardian 2.0, Time Machine 2.0, Bridge 3.0, a real PTY terminal, secret detection on exports, and real end-to-end tests of the main flows.
 
-## Funcionalidades
+## Features
 
 **Workbench**
-- Barra de atividades, 9 menus profissionais (Arquivo, Editar, Exibir, Projeto, Agentes, Terminal, Ferramentas, Exportar, Ajuda), Command Center (Ctrl+K) e barra de status com dados reais (ponte, projeto, Git, tarefas, problemas, cursor).
-- Layouts: Agente, IDE, Preview, Game Studio e Foco; painéis redimensionáveis com estado guardado por projeto; chat à direita ou à esquerda; **F11 = tela cheia nativa**.
+- Activity bar, 9 professional menus (File, Edit, View, Project, Agents, Terminal, Tools, Export, Help), Command Center (Ctrl+K) and a status bar with real data (bridge, project, Git, tasks, problems, cursor).
+- Layouts: Agent, IDE, Preview, Game Studio and Focus; resizable panels with per-project saved state; chat on the right or the left; **F11 = native fullscreen**.
+- **Interface language**: Português (BR), English or Español (Settings → General), without changing the identifiers stored in your data.
+- A **first-run card** on first launch: bridge status, first project, and where your data lives.
 
 **Editor (Monaco 0.45)**
-- Abas com fixar/sujo/dividir, breadcrumbs clicáveis, estrutura do documento, pré-visualização Markdown e de página.
-- Separador **Problemas** com diagnósticos reais do Monaco (clique salta para a linha).
-- Decorações Git na árvore (novo/modificado/apagado a partir do `git status` real) e ramo + nº de alterações na barra de status.
-- Ações de agente sobre a seleção (explicar, corrigir, refatorar, testes, documentar, segurança) e **atalhos estilo VS Code** (ver tabela abaixo).
+- Tabs with pin/dirty/split, clickable breadcrumbs, document outline, Markdown and page preview.
+- A **Problems** tab with real Monaco diagnostics (click to jump to the line).
+- Git decorations in the tree (new/modified/deleted from real `git status`) and branch + change count in the status bar.
+- Agent actions over the selection (explain, fix, refactor, tests, document, security) and **VS Code-style shortcuts** (see table below).
 
-**Agente Muse (a ponte)**
-- Sessões por projeto, 9 modos de trabalho (Chat, Code, Plan, Build, Deep Build, Game, Creative, Research, Audit, Depuração), comandos `/`, referências `@arquivo`, anexos de imagem, histórico persistente em SQLite.
-- **Guardian**: toda a escrita em disco passa por validação de raízes registadas e checkpoints automáticos (Time Machine) — dá para reverter.
-- A app **nunca inventa** streaming, tokens ou métricas: o SDK não os expõe, e a interface mostra apenas o que é real.
+**Muse agent (the bridge)**
+- Per-project sessions, 9 work modes, `/` commands, `@file` references, image attachments, history persisted in SQLite.
+- **Bridge 3.0**: a queue with atomic writes, persistent deduplication by full task identity, a watchdog with honest timeouts, cancellation that distinguishes "before send" from "after send", and crash recovery that never resends tasks.
+- **Guardian 2.0**: permission profiles (Read Only, Workspace, Developer, Administrative, Custom) applied to every IDE-mediated operation, with a local audit log of sensitive operations and denials. The exact scope — and what the Guardian does **not** control (Muse's direct actions via the Gadget SDK) — is documented in [`docs/FOUNDATION_GUARDIAN.md`](docs/FOUNDATION_GUARDIAN.md).
+- **Time Machine 2.0**: checkpoints with SHA-256 content deduplication, integrity verification, staged restore with a mandatory safety checkpoint, per-file selective restore and configurable retention.
+- The app **never invents** streaming, tokens or metrics: the SDK does not expose them, and the UI only shows what is real.
 
-**Centrais de ferramentas**
-Agent Teams (papéis editáveis), Memória & Context Engine (FTS5), Skills e Extensões com Skill Factory, Automações locais, Export Center e Build & Release (ZIP sem segredos, com manifesto), Quality Lab, Visual Intelligence, Performance Lab, Benchmark de modelos de trabalho, Centro de Diagnóstico, Time Machine e Centro de Tarefas com tarefas longas em etapas (~600 s por envio, encadeadas).
+**Terminal**
+- A line terminal (CMD/PowerShell/Bash) and a **real PTY terminal** (ConPTY on Windows, xterm.js): interactive sessions, ANSI colors, resizing, Ctrl+C.
 
-**Design System "Studio V"**
-- Tokens semânticos e **5 temas** aplicados a tudo, incluindo o Monaco: Studio Dark, Studio Light, Studio Midnight, Studio OLED e Studio Custom (cor própria).
-- Tipografia Segoe UI/Inter + Cascadia Code/Consolas, escala de 4 px, contraste WCAG medido entre 10,3 e 21,0, foco visível, movimento reduzido respeitado, interface integral em **português do Brasil**.
+**Tool centers**
+Agent Teams (editable roles), Memory & Context Engine (FTS5), Skills & Extensions with a Skill Factory, local Automations, an Export Center (with **possible-secret detection** and confirmation before exporting), Build & Release, Quality Lab, Visual Intelligence, Performance Lab, a Diagnostics Center, Time Machine and a Task Center with long tasks in chained steps (~600 s per send).
 
-## Como funciona a ponte
+**"Studio V" Design System**
+- Semantic tokens and **5 themes** applied everywhere, including Monaco: Studio Dark, Studio Light, Studio Midnight, Studio OLED and Studio Custom (your own color).
+- WCAG contrast verified by automated measurement (text ≥ 7:1; accent-as-text ≥ 4.5:1 across all themes and colors), visible focus, reduced motion respected.
+
+## How the bridge works
 
 ```mermaid
 flowchart LR
-    A[Muse Studio V<br/>Electron] -->|tarefas .json| B[(Pasta da ponte<br/>inbox / outbox / status)]
-    C[Watcher Node.js] -->|lê e executa| B
-    C -->|musegadget send-user-msg| D[Muse Gadget SDK<br/>dispositivo pareado]
-    D --> E[Sua conta Muse<br/>sessão por projeto]
-    E -->|resposta| D --> C --> B -->|resposta .json| A
+    A[Muse Studio V<br/>Electron] -->|task .json files| B[(Bridge folder<br/>inbox / outbox / status)]
+    C[Node.js watcher] -->|reads and runs| B
+    C -->|musegadget send-user-msg| D[Muse Gadget SDK<br/>paired device]
+    D --> E[Your Muse account<br/>per-project session]
+    E -->|reply| D --> C --> B -->|reply .json| A
 ```
 
-- A app escreve tarefas numa pasta local; um pequeno watcher em Node entrega cada tarefa à sua Muse com o CLI oficial `musegadget`, numa sessão própria por projeto, e devolve a resposta.
-- **É tudo local**: nenhum servidor, nenhuma porta aberta, nenhuma chave de API no código. A autenticação é a da sua conta Muse e do seu dispositivo pareado.
-- Este repositório **não contém credenciais, tokens nem ligações de ninguém** — cada utilizador liga a **sua própria** Muse (passos abaixo).
+- The app writes tasks into a local folder; a small Node watcher delivers each task to your Muse with the official `musegadget` CLI, in a per-project session of its own, and returns the reply.
+- **Everything is local**: no server, no open ports, no API keys in the code. Authentication is your Muse account's and your paired device's.
+- This repository **contains nobody's credentials, tokens or connections** — every user connects **their own** Muse (steps below).
 
-## Usar com a sua própria Muse
+## Use it with your own Muse
 
-Pré-requisitos: conta **Muse**, a app Muse, o **Muse Gadget SDK** instalado no seu PC com o **PC pareado como gadget** na sua conta (no Windows, WSL2), e **Node.js**.
+Prerequisites: a **Muse** account, the Muse app, the **Muse Gadget SDK** installed on your PC with the **PC paired as a gadget** on your account (on Windows, WSL2), and **Node.js**.
 
-1. **Crie a pasta da ponte** — a app usa `<a-sua-home>/Desktop/Desktop/MUSE-STUDIO/bridge` (a pasta `MUSE-STUDIO` ao lado, na mesma raiz, guarda os anexos). Não precisa de criar as subpastas: o watcher cria `inbox`, `outbox`, `status`, `cancel`, `sessions`.
-2. **Copie o watcher** [`bridge/bridge-watcher.js`](bridge/bridge-watcher.js) para dentro da pasta `bridge`.
-3. **Arranque o watcher** no ambiente onde o Gadget SDK vive (WSL/Linux):
+1. **Create the bridge folder** — the app uses `<your-home>/Desktop/Desktop/MUSE-STUDIO/bridge`. You don't need to create the subfolders: the watcher creates `inbox`, `outbox`, `status`, `cancel`, `sessions`.
+2. **Copy the watcher** [`bridge/bridge-watcher.js`](bridge/bridge-watcher.js) into the `bridge` folder.
+3. **Start the watcher** in the environment where the Gadget SDK lives (WSL/Linux):
    ```sh
-   cd ~/Desktop/Desktop/MUSE-STUDIO/bridge   # ajuste ao seu caminho
-   sh /caminho/para/bridge/boot-watcher.sh
+   cd ~/Desktop/Desktop/MUSE-STUDIO/bridge   # adjust to your path
+   sh /path/to/bridge/boot-watcher.sh
    ```
-   Se o `musegadget` não estiver no caminho por omissão do watcher, defina `MUSEGADGET_BIN=/caminho/para/musegadget`.
-4. **Abra o Muse Studio V** e um projeto. A barra de status mostra o estado da ponte a partir de `heartbeat.json`.
-5. **Envie uma tarefa** no painel Muse. O watcher cria automaticamente uma sessão da sua Muse por projeto (`sessions/*.json`, UUID aleatório) e a resposta aparece no chat quando a tarefa termina.
+   If `musegadget` is not on the watcher's default path, set `MUSEGADGET_BIN=/path/to/musegadget`.
+4. **Open Muse Studio V** and a project. The status bar shows the bridge state from `heartbeat.json`.
+5. **Send a task** in the Muse panel. The watcher automatically creates a session of your Muse per project (`sessions/*.json`, random UUID) and the reply appears in the chat when the task finishes.
 
-Problemas? Verifique `bridge/watcher.log`, o `heartbeat.json` (atualizado a cada segundo) e se o seu gadget está online na app Muse.
+Problems? Check `bridge/watcher.log`, `heartbeat.json`, and whether your gadget is online in the Muse app. The application starts and works **without the bridge** for everything local (editor, files, terminal, Git, checkpoints).
 
-## Instalação (Windows)
+## Installation (Windows)
 
-Na página de **Releases** deste repositório:
+On this repository's **Releases** page:
 
-- **`Instalar-Muse-Studio-V.exe`** — o instalador. Ele copia a pasta `App` que estiver ao seu lado para `%LOCALAPPDATA%\Programs\Muse Studio Nexus`, cria os atalhos "Muse Studio V" e regista a desinstalação. Coloque-o ao lado da pasta `App` (vem no pacote portátil/kit) e execute.
-- Os seus dados vivem em `%APPDATA%\muse-studio` — **atualizações nunca os apagam**.
-- O executável não é assinado digitalmente: o SmartScreen pode pedir confirmação na primeira execução.
+- **`Instalar-Muse-Studio-V.exe`** — the installer (source in [`installer/`](installer/README.md), with documented reproducible compilation). It copies the `App` folder next to it into `%LOCALAPPDATA%\Programs\Muse Studio Nexus`, creates the "Muse Studio V" shortcuts and registers uninstallation. Place it next to the `App` folder and run it.
+- Your data lives in `%APPDATA%\muse-studio` — **updates never delete it**.
+- The executable is not digitally signed: SmartScreen may ask for confirmation on first run.
 
-## Correr a partir do código-fonte
+## Run from source
 
 ```sh
 git clone https://github.com/ViniRChaves/muse-studio-v.git
 cd muse-studio-v/src
-npm install            # better-sqlite3 (módulo nativo)
-# Monaco 0.45 (MIT): obter o pacote oficial e copiar a pasta vs
+npm install            # better-sqlite3 13 (N-API: the same binary serves Node and Electron 45)
+# Monaco 0.45 (MIT): fetch the official package and copy the vs folder
 npm pack monaco-editor@0.45.0 && tar -xzf monaco-editor-0.45.0.tgz \
   && mkdir -p renderer/vendor/monaco && cp -r package/vs renderer/vendor/monaco/vs
-npx electron@33 .      # ou use um runtime Electron 33 existente
+# xterm 5.5 + fit addon (MIT): fetch the official packages and copy the browser builds
+npm pack xterm@5.5.0 && tar -xzf xterm-5.5.0.tgz \
+  && mkdir -p renderer/vendor/xterm && cp package/lib/xterm.js package/css/xterm.css renderer/vendor/xterm/
+npm pack @xterm/addon-fit@0.10.0 && tar -xzf xterm-addon-fit-0.10.0.tgz \
+  && cp package/lib/addon-fit.js renderer/vendor/xterm/
+npx electron@45 .      # or use an existing Electron 45 runtime
 ```
 
-Notas honestas de build:
+Honest build notes:
 
-- `better-sqlite3` precisa de ser compilado/reconstruído para a ABI do Electron (`npx @electron/rebuild`) se o `npm install` trouxer o binário do Node.
-- O build da distribuição (`node tools/build-dist.js`) monta a pasta da app a partir de um runtime Electron 33 local: defina `NEXUS_ELECTRON_RUNTIME=/pasta/do/runtime` (pasta com o executável Electron e os `.pak`). Sem a variável, usa os caminhos internos do autor.
-- O watcher da ponte corre em separado (ver acima) — a app funciona sem ele para tudo o que não é o agente.
+- The distribution build (`node tools/build-dist.js`) assembles the app folder from an Electron 45.5.0 runtime: set `NEXUS_ELECTRON_RUNTIME=/path/to/runtime` and `NEXUS_WIN_MODULES=/path/to/node_modules-win` (Windows-prepared modules), or place them under `~/muse-studio-runtimes/`.
+- The bridge watcher runs separately (see above) — the app works without it for everything that isn't the agent.
 
-## Atalhos principais
+## Main shortcuts
 
-| Atalho | Ação |
+| Shortcut | Action |
 |---|---|
-| Ctrl+K | Paleta de comandos |
-| Ctrl+P | Ir para arquivo |
-| Ctrl+S | Salvar |
+| Ctrl+K | Command palette |
+| Ctrl+P | Go to file |
+| Ctrl+S | Save |
 | Ctrl+` | Terminal |
-| F11 | Tela cheia (nativa) |
-| Ctrl+/ | Comentar (editor) |
-| Ctrl+D | Próxima ocorrência (editor) |
-| Alt+↑/↓ | Mover linha (editor) |
-| Ctrl+Shift+D | Duplicar linha (editor) |
-| Ctrl+Shift+U / Ctrl+U | Maiúsculas / minúsculas (editor) |
-| Alt+J | Juntar linhas (editor) |
-| F1 | Comandos do editor (Monaco) |
+| F11 | Fullscreen (native) |
+| Ctrl+/ | Toggle comment (editor) |
+| Ctrl+D | Next occurrence (editor) |
+| Alt+↑/↓ | Move line (editor) |
+| Ctrl+Shift+D | Duplicate line (editor) |
+| Ctrl+Shift+U / Ctrl+U | Uppercase / lowercase (editor) |
+| Alt+J | Join lines (editor) |
+| F1 | Editor commands (Monaco) |
 
-A lista completa está em **Ajuda → Atalhos de teclado** dentro da app; os atalhos da aplicação são remapeáveis em Configurações → Atalhos.
+The full list is under **Help → Keyboard shortcuts** in the app; application shortcuts are remappable in Settings → Shortcuts.
 
-## Testes
+## Tests
 
 ```sh
 cd src && npm test
 ```
 
-**403 testes** em suites por marco (núcleo, Guardian, ponte, workbench, temas, acessibilidade, contratos de pt-BR e de privacidade do código), todos verdes. A regra do projeto: nenhum marco fecha sem a suite completa a passar e sem verificação ao vivo na aplicação instalada.
+**570 automated tests** (core, Guardian, Time Machine, bridge, secret detection/export, PTY, i18n, measured contrast, interface and privacy contracts, adversarial audit), all green, plus a **real E2E** of the 20 main flows driven over CDP against the actual application — including a real task to Muse with a verified file change (`docs/FOUNDATION_QUALITY_LAB.md`, harness in `src/tests/ql/`). The honest classification of the suites (contract vs behavioral vs measurement, simulated vs real) is in that document.
 
-## Estrutura do repositório
+## Repository structure
 
-| Pasta | Conteúdo |
+| Folder | Contents |
 |---|---|
-| `src/` | A aplicação (main, preload, renderer, core, testes, ferramentas) |
-| `bridge/` | O watcher da ponte + script de arranque (copiar para a pasta da ponte) |
-| `branding/` | Kit de marca completo: símbolo V, lockups, ícones SVG/PNG/ICO, manual de marca |
-| `installer/` | Código-fonte do instalador (C# WinForms, sem dependências) |
-| `docs/`, `docs41/`, `docs50/` | Relatórios das gerações 4.0, 4.1 e 5.0 |
-| `docsV/` | A missão V: auditoria, design system, relatórios por marco, Quality Lab, changelog e manual |
+| `src/` | The application (main, preload, renderer, core, tests, tools) |
+| `bridge/` | The bridge watcher + start script (copy into the bridge folder) |
+| `branding/` | Complete brand kit: V symbol, lockups, SVG/PNG/ICO icons, brand manual |
+| `installer/` | Installer source (C# WinForms, no dependencies) + build instructions |
+| `docs/` | FOUNDATION reports (6.1.0), the privacy audit, and 4.0-generation documents |
+| `docs41/`, `docs50/` | Reports from generations 4.1 and 5.0 |
+| `docsV/` | The V mission (6.0.0): audit, design system, per-milestone reports, Quality Lab, changelog and manual |
 
-## Documentação
+## Documentation
 
-- [Manual do usuário](docsV/MANUAL-V.md) · [Changelog V](docsV/CHANGELOG-V.md)
-- [Design System "Studio V"](docsV/DESIGN_SYSTEM.md) · [Manual de marca](branding/BRAND.md)
-- [Visual Quality Lab](docsV/quality-lab/index.html) — antes/depois e auditorias medidas
-- Relatórios por marco em `docsV/` (V0–V9), incluindo a **revisão de design independente** e as suas correções (V8).
+- [User manual (PT)](docsV/MANUAL-V.md) · [Changelog](CHANGELOG.md) · [Portuguese README](README.pt-BR.md)
+- ["Studio V" Design System](docsV/DESIGN_SYSTEM.md) · [Brand manual](branding/BRAND.md)
+- FOUNDATION: [Guardian 2.0](docs/FOUNDATION_GUARDIAN.md) · [Time Machine 2.0](docs/FOUNDATION_TIME_MACHINE.md) · [Bridge 3.0](docs/FOUNDATION_BRIDGE.md) · [Privacy](docs/FOUNDATION_PRIVACY.md) · [PTY terminal](docs/FOUNDATION_TERMINAL.md) · [Quality Lab](docs/FOUNDATION_QUALITY_LAB.md) · [Final report](docs/FOUNDATION_FINAL_REPORT.md)
+- [Visual Quality Lab](docsV/quality-lab/index.html) — before/after and measured audits
 
-## Limitações conhecidas
+## Known limitations
 
-- Sem streaming de respostas nem métricas de tokens/modelo — o Gadget SDK não os expõe; cada envio à ponte está limitado a ~600 s (tarefas longas avançam por etapas encadeadas).
-- Terminal integrado sem PTY completo (linha a linha, CMD/PowerShell/Bash).
-- Executável não assinado; o ícone do ficheiro `.exe` no Explorer é o de base do Electron (atalhos, janela e barra de tarefas usam o símbolo V).
-- Capturas de ecrã finais e alguns fluxos com diálogos nativos do Windows (exportar ZIP, escolher pasta) exigem a sessão desbloqueada — a verificação automatizada foi feita por DOM/estilos computados e está registada como tal nos relatórios.
+- No response streaming and no token/model metrics — the Gadget SDK does not expose them; each bridge send is limited to ~600 s (long tasks advance in chained steps).
+- The Guardian controls IDE-mediated operations; it is **not** a sandbox over the actions Muse itself performs on the paired device through the Gadget SDK (see `docs/FOUNDATION_GUARDIAN.md`).
+- The executable is unsigned; the `.exe` file icon in Explorer is Electron's default (shortcuts, window and taskbar use the V symbol).
+- Some flows with native Windows dialogs (saving the export ZIP, choosing a folder) require the interactive session; the automated verification of those points is recorded as such in the reports.
+- Use of the Gadget SDK is governed by the SDK's own terms and is intended for the user's own Muse account (see `docs/FOUNDATION_GADGET_SDK.md`).
 
-## Créditos
+## Credits
 
-Criado e mantido por **Vinícius Ribeiro Chaves** — [github.com/ViniRChaves](https://github.com/ViniRChaves) · SilverBadger Research.
+Created and maintained by **Vinícius Ribeiro Chaves** — [github.com/ViniRChaves](https://github.com/ViniRChaves) · SilverBadger Research.
 
-Construído em colaboração com a **Muse** (Meta AI), que é também o agente a que a aplicação se liga. O símbolo V e o design system são obra original deste projeto. Monaco é © Microsoft (MIT); Electron é © OpenJS Foundation (MIT).
+**Muse Studio V is an independent project. It is not made, endorsed or sponsored by Meta.** Muse and Meta are trademarks of Meta Platforms, Inc.; the names are used only to describe what this project connects to.
 
-## Licença
+Built in collaboration with **Muse** (Meta AI), which is also the agent the application connects to. The V symbol and the design system are original work of this project. Monaco is © Microsoft (MIT); Electron is © OpenJS Foundation (MIT); xterm.js (MIT).
 
-[MIT](LICENSE) © 2026 Vinícius Ribeiro Chaves — use, modifique e distribua, mantendo o aviso de copyright. Componentes de terceiros mantêm as suas licenças (Monaco/Electron: MIT).
+## License
 
----
-
-### English summary
-
-**Muse Studio V** is a Windows desktop IDE (Electron 33 + Monaco) whose agent panel talks to **your own Muse account** through a local file-based bridge powered by the official Muse Gadget SDK — no paid APIs, no third-party models, no credentials in the repo. Features: full workbench with 9 menus and a real status bar, 5 themes over a semantic design-token system, Git decorations, a real Problems panel, project sessions with 9 work modes, a Guardian with automatic checkpoints, tool centers (teams, memory, skills, automations, export, diagnostics, time machine), 403 passing tests, and a complete brand/design-system documentation set. Connect your own Muse by pairing your PC as a gadget and running the watcher in `bridge/` (see "Usar com a sua própria Muse" above). MIT © Vinícius Ribeiro Chaves.
+[MIT](LICENSE) © 2026 Vinícius Ribeiro Chaves — use, modify and distribute, keeping the copyright notice. The MIT license covers this repository's code; access to the Muse service and the Gadget SDK is governed by Meta's respective terms. Third-party components keep their own licenses.

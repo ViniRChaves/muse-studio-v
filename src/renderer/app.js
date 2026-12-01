@@ -7,7 +7,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const S = { expanded: new Set(), project: null, session: null, sessions: [], tabs: [], active: null, attach: [], image: null, terms: [], termSeq: 0, activeTerm: null, pending: new Map(), tree: [], changed: new Set(), sel: new Set(), clipboard: null, localEvents: [], layout: 'ide', splitRel: null, gameAsset: null };
-let SET = { theme: 'dark', accent: 'silver', accent_hex: '', uiscale: '100', density: 'confortavel', chatside: 'direita', uifont: '13', edfont: 'Consolas', fontsize: '13', wrap: '0', minimap: '0', autosave: '0', autocp: '1', autobridge: '1', notify: '1', termshell: 'auto' };
+let SET = { theme: 'dark', accent: 'silver', accent_hex: '', uiscale: '100', density: 'confortavel', chatside: 'direita', uifont: '13', edfont: 'Consolas', fontsize: '13', wrap: '0', minimap: '0', autosave: '0', autocp: '1', autobridge: '1', notify: '1', termshell: 'auto', lang: 'pt-BR' };
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), 3400); }
 function relOf(abs) { if (!S.project) return abs; const base = S.project.path.replace(/\\/g, '/'); const a = String(abs).replace(/\\/g, '/'); return a.startsWith(base) ? a.slice(base.length).replace(/^\//, '') : a; }
 function modal({ title, text, input, okLabel }) {
@@ -50,6 +50,10 @@ async function showDiag() {
 }
 $('#btn-diag').addEventListener('click', showDiag);
 $('#btn-wdiag').addEventListener('click', showDiag);
+$('#fr-diag').addEventListener('click', showDiag);
+$('#fr-new').addEventListener('click', () => $('#btn-new-proj').click());
+$('#fr-open').addEventListener('click', () => $('#btn-open-folder').click());
+$('#fr-done').addEventListener('click', async () => { await window.studio.settingsSet('firstrun_done', '1'); $('#firstrun-card').classList.add('hidden'); toast('Primeiros passos concluídos. Bom trabalho!'); });
 /* ---------- configurações / temas / layout ---------- */
 async function loadSettings() {
   for (const k of Object.keys(SET)) { const v = await window.studio.settingsGet(k, SET[k]); if (v != null) SET[k] = String(v); }
@@ -58,6 +62,8 @@ async function loadSettings() {
   $('#set-edfont').value = SET.edfont; $('#set-fontsize').value = SET.fontsize;
   $('#set-wrap').checked = SET.wrap === '1'; $('#set-minimap').checked = SET.minimap === '1'; $('#set-autosave').checked = SET.autosave === '1';
   $('#set-autocp').checked = SET.autocp === '1'; $('#set-autobridge').checked = SET.autobridge === '1'; $('#set-notify').checked = SET.notify === '1';
+  const langEl = $('#set-lang'); if (langEl) langEl.value = SET.lang; setLang(SET.lang);
+  loadGuardian();
   const ci = await window.studio.settingsGet('custom_instructions', ''); $('#set-custom').value = ci || '';
   await window.studio.settingsSet('auto_checkpoint', SET.autocp); await window.studio.settingsSet('auto_bridge', SET.autobridge);
 }
@@ -78,6 +84,9 @@ $('#btn-settings').addEventListener('click', async () => { $('#settings-modal').
 $('#set-close').addEventListener('click', () => $('#settings-modal').classList.add('hidden'));
 $('#set-diag').addEventListener('click', showDiag);
 $('#set-theme').addEventListener('change', async (e) => { await saveSetting('theme', e.target.value); applyTheme(); });
+$('#set-lang').addEventListener('change', async (e) => { await saveSetting('lang', e.target.value); setLang(SET.lang); toast(t('Idioma') + ': ' + e.target.selectedOptions[0].textContent); });
+async function loadGuardian() { try { const g = await window.studio.guardianGet(); const sel = $('#set-guardian-profile'); if (!sel) return; sel.value = g.profile; const box = $('#set-guardian-custom'); if (box) { box.style.display = g.profile === 'custom' ? '' : 'none'; box.innerHTML = Object.keys(g.caps).map(c => '<label><input type="checkbox" data-gcap="' + c + '"' + (g.caps[c] ? ' checked' : '') + '> ' + c + '</label>').join(''); box.querySelectorAll('input[data-gcap]').forEach(inp => inp.addEventListener('change', async () => { const custom = {}; box.querySelectorAll('input[data-gcap]').forEach(i2 => { custom[i2.dataset.gcap] = i2.checked; }); await window.studio.guardianSet('custom', custom); toast('Guardian: perfil Personalizado atualizado'); })); } const aud = $('#set-guardian-audit'); if (aud) aud.textContent = g.recent && g.recent.length ? g.recent.slice(-6).reverse().map(e => String(e.ts).slice(0, 19).replace('T', ' ') + ' · ' + String(e.decision).toUpperCase() + ' · ' + e.cap + ' · ' + (e.op || '')).join('\n') : 'Sem registos de auditoria.'; } catch (e) {} }
+$('#set-guardian-profile').addEventListener('change', async (e) => { await window.studio.guardianSet(e.target.value); toast('Guardian: perfil ' + e.target.value); loadGuardian(); });
 $('#set-accent-hex').addEventListener('input', async (e) => { await saveSetting('accent_hex', e.target.value); applyTheme(); });
 $('#set-accent-clear').addEventListener('click', async () => { await saveSetting('accent_hex', ''); $('#set-accent-hex').value = '#6899ED'; applyTheme(); toast('Cor personalizada removida'); });
 $('#set-uiscale').addEventListener('change', async (e) => { await saveSetting('uiscale', e.target.value); applyTheme(); });
@@ -124,6 +133,7 @@ async function renderWelcome() {
   const projects = await window.studio.projectsHome();
   const st = await window.studio.status();
   $('#welcome-bridge').innerHTML = st.bridge.alive ? '<span style="color:var(--ok)">● ativa</span> — ' + esc(st.bridge.state) + ' · watcher v' + st.bridge.version : '<span style="color:var(--bad)">● inativa</span> — usa o diagnóstico (✚)';
+  try { const frDone = await window.studio.settingsGet('firstrun_done', ''); const frCard = $('#firstrun-card'); if (frCard) { frCard.classList.toggle('hidden', frDone === '1'); if (frDone !== '1') { const fb = $('#fr-bridge'); if (fb) fb.textContent = st.bridge.alive ? 'ativa — watcher v' + st.bridge.version : 'inativa — a aplicação funciona sem ela; o diagnóstico mostra o estado e o guia de ligação.'; } } } catch (e) {}
   const act = projects.filter(x => x.activeTasks > 0);
   $('#home-tasks').innerHTML = act.length ? act.map(x => '<p>' + esc(x.name) + ': ' + x.activeTasks + ' em curso</p>').join('') : '<p class="muted">Nenhuma tarefa em curso.</p>';
   const q = homeState.q.toLowerCase();
@@ -386,7 +396,10 @@ async function refreshCheckpoints() {
   if (!S.project) return;
   const cps = await window.studio.checkpoints(S.project.id, S.project.path).catch(() => []);
   const box = $('#cp-list'); box.innerHTML = cps.length ? '' : '<p class="muted pad">Sem checkpoints.</p>';
-  for (const c of cps) { const d = document.createElement('div'); d.className = 'cp'; d.innerHTML = '<strong>' + esc(c.label || 'checkpoint') + '</strong><br><span class="muted">' + esc(c.createdAt) + ' · ' + c.files.length + ' arquivos</span>'; const b = document.createElement('button'); b.textContent = 'Restaurar'; b.addEventListener('click', async () => { const ok = await modal({ title: 'Restaurar checkpoint?', text: 'O projeto volta a este estado. Um checkpoint de segurança do estado atual é criado antes.', okLabel: 'Restaurar' }); if (!ok) return; const r = await window.studio.checkpointRestore(S.project.id, S.project.path, c.id); toast('Restaurado. Segurança: ' + (r.safetyCheckpoint || '—')); refreshTree(); refreshCheckpoints(); }); d.appendChild(b); box.appendChild(d); }
+  for (const c of cps) { const d = document.createElement('div'); d.className = 'cp'; d.innerHTML = '<strong>' + esc(c.label || 'checkpoint') + '</strong><br><span class="muted">' + esc(c.createdAt) + ' · ' + c.files.length + ' arquivos</span>'; const b = document.createElement('button'); b.textContent = 'Restaurar'; b.addEventListener('click', async () => { const ok = await modal({ title: 'Restaurar checkpoint?', text: 'O projeto volta a este estado. Um checkpoint de segurança do estado atual é criado antes.', okLabel: 'Restaurar' }); if (!ok) return; const r = await window.studio.checkpointRestore(S.project.id, S.project.path, c.id); toast('Restaurado. Segurança: ' + (r.safetyCheckpoint || '—')); refreshTree(); refreshCheckpoints(); }); d.appendChild(b);
+  const bv = document.createElement('button'); bv.textContent = 'Verificar'; bv.addEventListener('click', async () => { try { const v = await window.studio.checkpointVerify(S.project.id, c.id); toast(v.legacy ? 'Checkpoint legado (v1): sem hashes para verificar' : v.ok ? 'Integridade OK: ' + v.checked + ' arquivos' : 'CORROMPIDO: ' + (v.corrupt.concat(v.missing).slice(0, 3).join(', '))); } catch (e) { toast('Verificar falhou: ' + e.message); } }); d.appendChild(bv);
+  const bd2 = document.createElement('button'); bd2.textContent = 'Diferenças'; bd2.addEventListener('click', async () => { try { const df = await window.studio.checkpointDiff(S.project.id, S.project.path, c.id); toast('Diff: +' + df.added.length + ' novos · ~' + df.changed.length + ' alterados · -' + df.removed.length + ' removidos · ' + df.unchanged + ' iguais'); } catch (e) { toast('Diff falhou: ' + e.message); } }); d.appendChild(bd2);
+  const bx = document.createElement('button'); bx.textContent = 'Apagar'; bx.addEventListener('click', async () => { const ok = await modal({ title: 'Apagar checkpoint?', text: 'Esta ação não pode ser desfeita. Conteúdo partilhado com outros checkpoints é preservado.', okLabel: 'Apagar' }); if (!ok) return; try { await window.studio.checkpointRemove(S.project.id, c.id); toast('Checkpoint apagado'); refreshCheckpoints(); } catch (e) { toast('Apagar falhou: ' + e.message); } }); d.appendChild(bx); box.appendChild(d); }
 }
 $('#btn-new-cp').addEventListener('click', async () => { const c = await window.studio.checkpointCreate(S.project.id, S.project.path, 'manual'); toast('Checkpoint criado: ' + c.files.length + ' arquivos'); refreshCheckpoints(); });
 async function refreshTools() {
@@ -509,7 +522,7 @@ composer.addEventListener('drop', async (e) => {
   const rel = e.dataTransfer.getData('text/msrel');
   if (rel) { if (/\.(png|jpg|jpeg|webp|gif)$/i.test(rel)) { S.image = rel; renderAttach(); } else addAttach(rel); return; }
   for (const f of e.dataTransfer.files) {
-    const abs = f.path; if (!abs) continue;
+    const abs = window.studio.getPathForFile ? window.studio.getPathForFile(f) : f.path; if (!abs) continue;
     const inside = relOf(abs); const isIn = inside !== abs.replace(/\\/g, '/');
     if (isIn) { if (/\.(png|jpg|jpeg|webp|gif)$/i.test(abs)) { S.image = inside; renderAttach(); } else addAttach(inside); }
     else { const r = await window.studio.fileCopyIn(S.project.path, abs, '.'); toast('Copiado para o projeto: ' + r.to); await refreshTree(); if (/\.(png|jpg|jpeg|webp|gif)$/i.test(abs)) { S.image = r.to; renderAttach(); } else addAttach(r.to); }
@@ -527,12 +540,39 @@ async function newTerm() {
 }
 function renderTerms() {
   const box = $('#term-tabs'); box.innerHTML = '';
-  for (const t of S.terms) { const d = document.createElement('span'); d.className = 'ttab' + (t.id === S.activeTerm ? ' on' : ''); d.textContent = 'terminal ' + t.id.slice(1); d.title = 'Duplo clique fecha a sessao'; d.addEventListener('click', () => { S.activeTerm = t.id; renderTerms(); }); d.addEventListener('dblclick', async () => { if (t.sid) await window.studio.termClose(t.sid).catch(() => {}); S.terms = S.terms.filter(x => x.id !== t.id); if (S.activeTerm === t.id) S.activeTerm = S.terms.length ? S.terms[S.terms.length - 1].id : null; renderTerms(); }); box.appendChild(d); }
+  for (const t of S.terms) { const d = document.createElement('span'); d.className = 'ttab' + (t.id === S.activeTerm ? ' on' : ''); d.textContent = (t.kind === 'pty' ? 'pty ' : 'terminal ') + t.id.slice(1); d.title = 'Duplo clique fecha a sessao'; d.addEventListener('click', () => { S.activeTerm = t.id; renderTerms(); }); d.addEventListener('dblclick', async () => { if (t.sid) { if (t.kind === 'pty') { await window.studio.termPtyClose(t.sid).catch(() => {}); const v = ptyViews.get(t.id); if (v) { try { v.term.dispose(); } catch (e) {} v.host.remove(); ptyViews.delete(t.id); } } else await window.studio.termClose(t.sid).catch(() => {}); } S.terms = S.terms.filter(x => x.id !== t.id); if (S.activeTerm === t.id) S.activeTerm = S.terms.length ? S.terms[S.terms.length - 1].id : null; renderTerms(); }); box.appendChild(d); }
   const cur = S.terms.find(t => t.id === S.activeTerm); $('#term-out').textContent = cur ? stripAnsi(cur.out) : '';
+  const isPty = !!(cur && cur.kind === 'pty'); const wrapEl = $('#term-pty-wrap'); if (wrapEl) wrapEl.classList.toggle('hidden', !isPty); $('#term-out').classList.toggle('hidden', isPty); const lineEl = document.querySelector('.term-line'); if (lineEl) lineEl.classList.toggle('hidden', isPty); if (isPty) showPtyView(cur);
 }
 window.studio.onTermData(({ id, chunk }) => { const t = S.terms.find(x => x.sid === id); if (!t) return; t.out += chunk; if (t.out.length > 262144) t.out = t.out.slice(-262144); if (S.activeTerm === t.id) { const el = $('#term-out'); el.textContent = stripAnsi(t.out); el.scrollTop = el.scrollHeight; } });
 window.studio.onTermExit(({ id, code }) => { const t = S.terms.find(x => x.sid === id); if (!t) return; t.out += '\n[shell terminou: codigo ' + code + ']\n'; if (S.activeTerm === t.id) renderTerms(); });
 $('#btn-term-add').addEventListener('click', newTerm);
+const ptyViews = new Map();
+async function newPtyTerm() {
+  if (!S.project) { toast('Abre um projeto para usar o terminal'); return; }
+  const av = await window.studio.termPtyAvailable().catch(e => ({ ok: false, error: e.message }));
+  if (!av.ok) { toast('PTY indisponivel neste sistema: ' + (av.error || '')); return; }
+  const local = 't' + (++S.termSeq);
+  const t = { id: local, sid: null, out: '', kind: 'pty' };
+  S.terms.push(t); S.activeTerm = local; renderTerms();
+  try { const ss = await window.studio.termPtyOpen(S.project.path, 100, 30); t.sid = ss.id; mountPtyView(t); renderTerms(); }
+  catch (e) { toast('Erro ao abrir terminal PTY: ' + e.message); }
+}
+function mountPtyView(t) {
+  const wrap = $('#term-pty-wrap'); if (!wrap) return;
+  const host = document.createElement('div'); host.className = 'pty-host'; wrap.appendChild(host);
+  const term = new Terminal({ fontSize: 12.5, fontFamily: 'Consolas, monospace', cursorBlink: true, scrollback: 5000 });
+  const fit = new FitAddon.FitAddon(); term.loadAddon(fit); term.open(host);
+  term.onData(d => { if (t.sid) window.studio.termPtyWrite(t.sid, d).catch(() => {}); });
+  term.onResize(({ cols, rows }) => { if (t.sid) window.studio.termPtyResize(t.sid, cols, rows).catch(() => {}); });
+  ptyViews.set(t.id, { term, fit, host });
+  setTimeout(() => { try { fit.fit(); term.focus(); } catch (e) {} }, 30);
+}
+function showPtyView(t) { for (const [id, v] of ptyViews) v.host.style.display = id === t.id ? '' : 'none'; const v = ptyViews.get(t.id); if (v) setTimeout(() => { try { v.fit.fit(); } catch (e) {} }, 10); }
+window.studio.onTermPtyData(({ id, chunk }) => { const t = S.terms.find(x => x.sid === id); if (!t) return; const v = ptyViews.get(t.id); if (v) v.term.write(chunk); });
+window.studio.onTermPtyExit(({ id, code }) => { const t = S.terms.find(x => x.sid === id); if (!t) return; const v = ptyViews.get(t.id); if (v) v.term.write(String.fromCharCode(13, 10) + '[processo terminou: codigo ' + code + ']' + String.fromCharCode(13, 10)); });
+$('#btn-term-pty').addEventListener('click', newPtyTerm);
+window.addEventListener('resize', () => { const cur = S.terms.find(t => t.id === S.activeTerm); if (cur && cur.kind === 'pty') { const v = ptyViews.get(cur.id); if (v) try { v.fit.fit(); } catch (e) {} } });
 $('#term-in').addEventListener('keydown', async (e) => {
   const cur = S.terms.find(t => t.id === S.activeTerm);
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && cur && cur.sid) { e.preventDefault(); try { const r = await window.studio.termInterrupt(cur.sid); if (r && r.id) cur.sid = r.id; cur.out += '\n[interrompido]\n'; } catch (err) { cur.out += '\n[erro ao interromper: ' + err.message + ']\n'; } renderTerms(); return; }
@@ -1046,8 +1086,8 @@ const MENUS = [
     { id: 'x-center', label: 'Export Center…', fn: () => openXCenter('export') },
     { id: 'x-build', label: 'Build & Release Center…', fn: () => openXCenter('build') },
     { sep: true },
-    { id: 'x-zip', label: 'Exportar projeto em ZIP', needs: 'project', fn: async () => { const r = await window.studio.exportZip(S.project.id, 'completo'); if (r) toast('ZIP exportado: ' + r.files + ' arquivos'); } },
-    { id: 'x-code', label: 'Exportar somente código-fonte', needs: 'project', fn: async () => { const r = await window.studio.exportZip(S.project.id, 'codigo'); if (r) toast('ZIP de código exportado'); } },
+    { id: 'x-zip', label: 'Exportar projeto em ZIP', needs: 'project', fn: async () => { const r = await doExportZip('completo'); if (r) toast('ZIP exportado: ' + r.files + ' arquivos'); } },
+    { id: 'x-code', label: 'Exportar somente código-fonte', needs: 'project', fn: async () => { const r = await doExportZip('codigo'); if (r) toast('ZIP de código exportado'); } },
     { id: 'x-assets', label: 'Exportar assets', needs: 'project', fn: async () => { const r = await window.studio.exportAssets(S.project.id); if (r) toast('Assets exportados: ' + r.files); } },
     { id: 'x-conv', label: 'Exportar conversas (Markdown)', needs: 'project', fn: async () => { const r = await window.studio.exportConversation(S.project.id, null, 'md'); if (r) toast('Conversas exportadas: ' + r.messages + ' mensagens'); } } ] },
   { label: 'Ajuda', items: [
@@ -1063,11 +1103,11 @@ function buildMenus() {
   const bar = $('#menubar'); if (!bar) return; bar.innerHTML = '';
   for (const m of MENUS) {
     const root = document.createElement('div'); root.className = 'menu-root';
-    const btn = document.createElement('button'); btn.textContent = m.label; btn.setAttribute('aria-haspopup', 'true');
+    const btn = document.createElement('button'); btn.textContent = t(m.label); btn.setAttribute('aria-haspopup', 'true');
     const drop = document.createElement('div'); drop.className = 'menu-drop';
     for (const it of m.items) {
       if (it.sep) { const s = document.createElement('div'); s.className = 'menu-sep'; drop.appendChild(s); continue; }
-      const b = document.createElement('button'); b.className = 'menu-item'; b.innerHTML = '<span>' + esc(it.label) + '</span>' + (it.sc ? '<span class="sc">' + esc(it.sc) + '</span>' : '');
+      const b = document.createElement('button'); b.className = 'menu-item'; b.innerHTML = '<span>' + esc(t(it.label)) + '</span>' + (it.sc ? '<span class="sc">' + esc(it.sc) + '</span>' : '');
       b.addEventListener('click', () => { closeMenus(); if (menuEnabled(it)) it.fn(); });
       b.dataset.mid = it.id; drop.appendChild(b);
     }
@@ -1084,7 +1124,7 @@ function setActivity(key) { $$('#activitybar button[data-act]').forEach(b => b.c
 $$('#activitybar button[data-act]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.act;
   if (k === 'home') { setActivity('home'); goHome(); return; }
   if (k === 'settings') { $('#btn-settings').click(); return; }
-  if (k === 'help') { const mb = [...$$('#menubar .menu-name, #menubar button')].find(x => x.textContent.trim() === 'Ajuda'); if (mb) mb.click(); return; }
+  if (k === 'help') { const mb = [...$$('#menubar .menu-name, #menubar button')].find(x => x.textContent.trim() === t('Ajuda')); if (mb) mb.click(); return; }
   if (!S.project) { toast('Abra um projeto primeiro'); return; }
   if (k === 'files' || k === 'search' || k === 'git' || k === 'agent') { const lt = { files: 'files', search: 'search', git: 'cps', agent: 'sessions' }[k]; const lb = $$('.ltabs button').find(x => x.dataset.lt === lt); if (lb) lb.click(); const l = $('#left'); if (l && l.style.display === 'none') $('#btn-collapse').click(); setActivity(k); return; }
   setActivity(k);
@@ -1128,14 +1168,24 @@ async function openXCenter(tab) {
 function closeXCenter() { $('#xcenter').classList.add('hidden'); }
 $$('#xcenter [data-xt]').forEach(b => b.addEventListener('click', () => openXCenter(b.dataset.xt)));
 $('#x-close').addEventListener('click', closeXCenter);
-$('#x-preview-btn').addEventListener('click', async () => { const p = await window.studio.exportPreview(S.project.id, $('#x-scope').value); $('#x-preview').innerHTML = p.files + ' arquivos · ' + (p.bytes / 1024).toFixed(1) + ' KB' + (p.excluded.length ? ' · excluidos: ' + p.excluded.slice(0, 6).map(e => esc(e.rel) + ' (' + esc(e.reason) + ')').join(', ') + (p.excluded.length > 6 ? '…' : '') : ''); });
-$('#x-zip').addEventListener('click', async () => { try { const r = await window.studio.exportZip(S.project.id, $('#x-scope').value); if (r) { toast('ZIP exportado: ' + r.files + ' arquivos, ' + (r.zipBytes / 1024).toFixed(1) + ' KB'); if (typeof notifyUser === 'function') notifyUser('sucesso', 'Exportacao concluida', r.files + ' arquivos em ' + r.zip, S.project.id); renderXHistory(); } } catch (e) { toast('Exportacao falhou: ' + e.message); } });
+async function doExportZip(scope) {
+  const p = await window.studio.exportPreview(S.project.id, scope);
+  if (p.warnings && p.warnings.length) {
+    const lista = p.warnings.slice(0, 8).map(w => w.rel + ' — ' + w.findings.map(f => f.kind + ' (linha ' + f.line + ')').join(', ')).join('\n');
+    const okd = await modal({ title: 'Possiveis segredos na exportacao', text: 'Foram detetados possiveis segredos em ' + p.warnings.length + ' arquivo(s):\n' + lista + '\n\nExportar mesmo assim? Os valores nunca sao mostrados nem gravados.', okLabel: 'Exportar mesmo assim' });
+    if (!okd) { toast('Exportacao cancelada'); return null; }
+    return window.studio.exportZip(S.project.id, scope, true);
+  }
+  return window.studio.exportZip(S.project.id, scope, false);
+}
+$('#x-preview-btn').addEventListener('click', async () => { const p = await window.studio.exportPreview(S.project.id, $('#x-scope').value); $('#x-preview').innerHTML = p.files + ' arquivos · ' + (p.bytes / 1024).toFixed(1) + ' KB' + (p.excluded.length ? ' · excluidos: ' + p.excluded.slice(0, 6).map(e => esc(e.rel) + ' (' + esc(e.reason) + ')').join(', ') + (p.excluded.length > 6 ? '…' : '') : '') + (p.warnings && p.warnings.length ? ' · AVISO: possiveis segredos em ' + p.warnings.map(w => esc(w.rel)).join(', ') : ''); });
+$('#x-zip').addEventListener('click', async () => { try { const r = await doExportZip($('#x-scope').value); if (r) { toast('ZIP exportado: ' + r.files + ' arquivos, ' + (r.zipBytes / 1024).toFixed(1) + ' KB'); if (typeof notifyUser === 'function') notifyUser('sucesso', 'Exportacao concluida', r.files + ' arquivos em ' + r.zip, S.project.id); renderXHistory(); } } catch (e) { toast('Exportacao falhou: ' + e.message); } });
 $('#x-assets').addEventListener('click', async () => { try { const r = await window.studio.exportAssets(S.project.id); if (r) { toast('Assets exportados: ' + r.files + ' arquivos'); renderXHistory(); } } catch (e) { toast('Assets: ' + e.message); } });
 $('#x-conv').addEventListener('click', async () => { try { const all = $('#x-conv-scope').value === 'all'; const r = await window.studio.exportConversation(S.project.id, all ? null : (S.session ? S.session.id : null), $('#x-conv-fmt').value); if (r) { toast('Conversa exportada: ' + r.messages + ' mensagens'); renderXHistory(); } } catch (e) { toast('Conversa: ' + e.message); } });
 async function renderXHistory() { const h = await window.studio.exportsHistory(); $('#x-history').innerHTML = h.length ? '<table><tr><th>Data</th><th>Tipo</th><th>Destino</th><th>Tamanho</th><th>Estado</th><th></th></tr>' + h.slice(0, 15).map(e => '<tr><td>' + esc(String(e.created_at).slice(0, 16)) + '</td><td>' + esc(e.kind) + '</td><td>' + esc(e.dest) + '</td><td>' + (e.size ? (e.size / 1024).toFixed(1) + ' KB' : '—') + '</td><td>' + (e.ok ? 'OK' : 'ERRO: ' + esc(e.error)) + '</td><td><button data-reveal="' + esc(e.dest) + '">Abrir pasta</button></td></tr>').join('') + '</table>' : '<p class="muted">Sem exportacoes ainda.</p>'; $$('#x-history [data-reveal]').forEach(b => b.addEventListener('click', () => window.studio.exportReveal(b.dataset.reveal))); }
 async function renderBuildPanel() { if (!S.project) return; const det = await window.studio.buildsDetect(S.project.id); $('#b-tech').textContent = [det.tech.pkg, det.tech.cs ? 'C#' : '', det.tech.python ? 'Python' : '', det.tech.html ? 'HTML' : '', det.tech.godot ? 'Godot' : ''].filter(Boolean).join(' · ') || 'nao detetada'; $('#b-options').innerHTML = det.options.length ? det.options.map(o => '<p><button data-build="' + o.id + '">Executar</button> ' + esc(o.label) + '</p>').join('') : '<p class="muted">Sem opcoes de build detetadas para este projeto.</p>'; $$('#b-options [data-build]').forEach(b => b.addEventListener('click', async () => { $('#b-log').textContent = 'A executar ' + b.dataset.build + '…'; try { const r = await window.studio.buildsRun(S.project.id, b.dataset.build, {}); if (typeof notifyUser === 'function') notifyUser(r.code === 0 ? 'sucesso' : 'erro', 'Build: ' + r.label, 'Codigo ' + r.code + (r.artifact ? ' · ' + r.artifact : ''), S.project.id); $('#b-log').textContent = r.label + '\nCodigo de saida: ' + r.code + ' · ' + r.ms + ' ms' + (r.artifact ? '\nArtefacto VALIDADO: ' + r.artifact + ' (' + r.size + ' bytes)' : '') + '\n' + r.out; renderBuildPanel(); } catch (e) { $('#b-log').textContent = 'Build falhou: ' + e.message; } })); const h = await window.studio.buildsHistory(); $('#b-history').innerHTML = h.length ? '<table><tr><th>Data</th><th>Build</th><th>Codigo</th><th>Artefacto</th></tr>' + h.slice(0, 10).map(x => '<tr><td>' + esc(String(x.created_at).slice(0, 16)) + '</td><td>' + esc(x.kind) + '</td><td>' + x.code + '</td><td>' + esc(x.artifact || '—') + '</td></tr>').join('') + '</table>' : '<p class="muted">Sem builds registados.</p>'; }
 $$('#xt-build [data-bask]').forEach(b => b.addEventListener('click', () => { const prompts = { fix: 'Analisa os erros de compilacao/build mais recentes deste projeto e corrige-os, verificando no fim.', release: 'Prepara este projeto para uma versao de producao: verifica estrutura, configuracao e diz o que falta.', changelog: 'Gera um CHANGELOG.md a partir do historico Git e das alteracoes deste projeto.', security: 'Faz uma revisao de seguranca deste projeto: segredos expostos, dependencias e superficies de risco.', docs: 'Gera documentacao (README completo) para este projeto a partir do codigo real.' }; closeXCenter(); $('#chat-in').value = prompts[b.dataset.bask]; sendChat(); }));
-COMMANDS.push({ label: 'Exportar: abrir Export Center', fn: () => openXCenter('export') }, { label: 'Exportar: abrir Build & Release Center', fn: () => openXCenter('build') }, { label: 'Exportar projeto em ZIP (completo)', fn: async () => { if (!S.project) { toast('Abre um projeto primeiro'); return; } const r = await window.studio.exportZip(S.project.id, 'completo'); if (r) toast('ZIP exportado: ' + r.files + ' arquivos'); } });
+COMMANDS.push({ label: 'Exportar: abrir Export Center', fn: () => openXCenter('export') }, { label: 'Exportar: abrir Build & Release Center', fn: () => openXCenter('build') }, { label: 'Exportar projeto em ZIP (completo)', fn: async () => { if (!S.project) { toast('Abre um projeto primeiro'); return; } const r = await doExportZip('completo'); if (r) toast('ZIP exportado: ' + r.files + ' arquivos'); } });
 buildMenus();
 /* ---------- 5.0 A4: Centro de Tarefas, tarefas longas, chat 3.0 ---------- */
 let tcTimer = null;

@@ -20,7 +20,7 @@ function ok(name, cond) { if (cond) { pass++; console.log('PASS', name); } else 
   const cps = require('../core/checkpoints');
   const base = path.join(tmp, 'data');
   const cp1 = cps.create(base, p.id, proj, 'teste');
-  ok('checkpoints: criacao com manifesto', cp1.files.length === 2 && fs.existsSync(path.join(base, 'checkpoints', String(p.id), cp1.id, 'files', 'src', 'a.txt')));
+  ok('checkpoints: criacao com manifesto', cp1.files.length === 2 && cp1.format === 2 && cp1.files.every(f => /^[0-9a-f]{64}$/.test(f.sha256)) && cp1.files.every(f => fs.existsSync(path.join(base, 'checkpoints', String(p.id), 'blobs', f.sha256.slice(0, 2), f.sha256))));
   fs.writeFileSync(path.join(proj, 'src/a.txt'), 'ALTERADO');
   fs.writeFileSync(path.join(proj, 'novo.txt'), 'ficheiro novo');
   const r = cps.restore(base, p.id, proj, cp1.id);

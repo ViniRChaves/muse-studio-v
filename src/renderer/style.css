@@ -602,3 +602,18 @@ html[data-theme] #hub-body .muted { color: var(--fg-secondary); }
 .set-box { border-radius: var(--radius-l); }
 #view-app { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #layout { flex: 1; min-height: 0; height: auto; }
+
+#modal-text { white-space: pre-line; }
+
+#term-pty-wrap { flex: 1; min-height: 0; background: #0b0d10; padding: 4px 6px; }
+.pty-host { height: 100%; }
+.pty-host .xterm { height: 100%; }
+/* FOUNDATION UX: linhas de checkbox nas Definicoes alinham a esquerda
+   (o space-between dos rotulos com selects empurrava o texto para longe). */
+.set-grid label:has(> input[type="checkbox"]) { justify-content: flex-start; }
+
+/* FOUNDATION: cartao de primeiros passos (primeira execucao) */
+.fr-card { border: 1px solid var(--border); border-radius: var(--radius-l, 10px); background: var(--bg-elev); padding: 16px 18px; margin-bottom: 22px; }
+.fr-card h2 { font: 600 15px var(--font-ui); color: var(--fg-strong); margin: 0 0 6px; }
+.fr-steps { margin: 10px 0 14px; padding-left: 20px; display: grid; gap: 8px; font-size: 13px; color: var(--fg); }
+.fr-steps .mini { margin-left: 6px; }
