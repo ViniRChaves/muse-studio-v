@@ -43,8 +43,8 @@ function createBridgeClient(bridgeDir) {
       const id = safeTaskId(taskId);
       const st = client.taskStatus(id);
       let phase;
-      if (st && ['done', 'error', 'cancelled', 'interrupted', 'timeout', 'deduplicated'].includes(st.state)) phase = 'finished';
-      else if (st && (st.state === 'working' || st.state === 'sent')) phase = 'sent';
+      if (st && ['done', 'error', 'cancelled', 'interrupted', 'timeout', 'deduplicated', 'uncertain'].includes(st.state)) phase = 'finished';
+      else if (st && (st.state === 'working' || st.state === 'sent' || st.state === 'recovering')) phase = 'sent';
       else if (st && st.state === 'queued') phase = 'queued';
       else if (fs.existsSync(path.join(inbox, id + '.json'))) phase = 'queued';
       else phase = 'unknown';
@@ -56,7 +56,7 @@ function createBridgeClient(bridgeDir) {
     },
     activeTasks() {
       if (!fs.existsSync(statusDir)) return [];
-      return fs.readdirSync(statusDir).filter(f => f.endsWith('.json')).map(f => readJson(path.join(statusDir, f))).filter(Boolean).filter(s => ['queued', 'sent', 'working'].includes(s.state)).sort((a, b) => String(a.updatedAt).localeCompare(String(b.updatedAt)));
+      return fs.readdirSync(statusDir).filter(f => f.endsWith('.json')).map(f => readJson(path.join(statusDir, f))).filter(Boolean).filter(s => ['queued', 'sent', 'working', 'recovering'].includes(s.state)).sort((a, b) => String(a.updatedAt).localeCompare(String(b.updatedAt)));
     },
     tasksHistory(limit = 60) {
       if (!fs.existsSync(statusDir)) return [];

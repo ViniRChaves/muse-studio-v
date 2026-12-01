@@ -20,6 +20,10 @@ const MUSGADGET = process.env.MUSEGADGET_BIN || '/opt/musegadget/venv/bin/musega
 const MAX_PARALLEL = 3;
 const POLL_MS = 1000;
 const GRACE_MS = Number(process.env.BRIDGE_TIMEOUT_GRACE_MS || 30000);
+const RECOVERY_MS = Number(process.env.BRIDGE_RECOVERY_MS || 180000);
+const RECOVERY_MAX_RESUB = 3;
+const PYBIN = process.env.MUSEGADGET_PYTHON || '/opt/musegadget/venv/bin/python3';
+const UNCERTAIN_MSG = 'A conexao com a Muse foi interrompida enquanto aguardavamos a resposta. A sua solicitacao pode ter sido recebida pela Muse, mas a resposta nao foi recuperada. Evite reenviar a tarefa ate confirmar o estado dela no chat da Muse.';
 const DEDUP_WINDOW_MS = 600000;
 for (const d of [INBOX, OUTBOX, STATUS, CANCEL, SESSIONS]) fs.mkdirSync(d, { recursive: true });
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -64,7 +68,7 @@ function recover() {
     const task = readJson(path.join(INBOX, f));
     if (!task || !task.id) continue;
     const st = readJson(path.join(STATUS, task.id + '.json'));
-    if (st && (st.state === 'sent' || st.state === 'working')) {
+    if (st && (st.state === 'sent' || st.state === 'working' || st.state === 'recovering')) {
       writeJsonAtomic(path.join(OUTBOX, task.id + '.json'), { taskId: task.id, sessionId: st.sessionId || null, finishedAt: new Date().toISOString(), ok: false, reply: '', error: 'Tarefa interrompida pela queda da ponte. A mensagem pode ter sido entregue a Muse; nao foi reenviada automaticamente. Verifica o chat no app Muse antes de repetir.', interrupted: true });
       setStatus(task.id, 'interrupted');
       fs.renameSync(path.join(INBOX, f), path.join(INBOX, f + '.done'));
@@ -153,6 +157,14 @@ function startTask(task) {
   child.on('close', (code) => {
     if (settled) return; settled = true;
     clearTimeout(rec.watchdog);
+    const earlyReply = out.trim();
+    const streamFailed = code !== 0 && !rec.cancelRequested && !rec.timedOut && !earlyReply && /reply stream failed|got no answer/i.test(err || '');
+    if (streamFailed && !task.recoveryUsed) {
+      task.recoveryUsed = true;
+      startRecovery(task, key, sessionId, rec);
+      heartbeat();
+      return;
+    }
     running.delete(task.id); busySessions.delete(key);
     if (rec.cancelRequested) { finishCancelled(task, sessionId, rec.cancelPhase || 'sent'); heartbeat(); return; }
     if (rec.timedOut) {
@@ -195,6 +207,73 @@ function startTask(task) {
     if (fs.existsSync(inboxFileE)) try { fs.renameSync(inboxFileE, inboxFileE + '.done'); } catch (e2) {}
     event('task_error', { taskId: task.id, error: 'spawn: ' + e.message }); heartbeat();
   });
+}
+// Recuperacao de respostas tardias (BUG-001): quando o stream da resposta
+// falha DEPOIS do envio, a tarefa NAO e reenviada. A ponte volta a ouvir a
+// mesma sessao (1 tarefa por sessao, janela limitada) atraves do helper
+// recover.py, que usa a interface local oficial de subscricao do servico
+// musegadget. Se a resposta chegar, a tarefa conclui como recuperada; se
+// a janela expirar, o estado final e 'uncertain' (remoto desconhecido),
+// com uma mensagem profissional — nunca o texto tecnico cru do SDK.
+function finishRecovered(task, key, sessionId, text, via) {
+  writeJsonAtomic(path.join(OUTBOX, task.id + '.json'), { taskId: task.id, sessionId, finishedAt: new Date().toISOString(), ok: true, reply: text, recovered: true, recoveredVia: via || 'message.assistant' });
+  setStatus(task.id, 'done', { recovered: true });
+  const fp = fingerprintOf(task); if (dedup[fp] && dedup[fp].taskId === task.id) { dedup[fp].state = 'done'; dedup[fp].at = Date.now(); dedupSave(); }
+  const inboxFile = path.join(INBOX, task.id + '.json');
+  if (fs.existsSync(inboxFile)) try { fs.renameSync(inboxFile, inboxFile + '.done'); } catch (e) {}
+  event('reply_recovered_late', { taskId: task.id, via: via || 'message.assistant' });
+  event('task_done', { taskId: task.id, ok: true, recovered: true });
+}
+function finishUncertain(task, key, sessionId) {
+  writeJsonAtomic(path.join(OUTBOX, task.id + '.json'), { taskId: task.id, sessionId, finishedAt: new Date().toISOString(), ok: false, reply: '', uncertain: true, error: UNCERTAIN_MSG });
+  setStatus(task.id, 'uncertain');
+  const fp = fingerprintOf(task); if (dedup[fp] && dedup[fp].taskId === task.id) { dedup[fp].state = 'uncertain'; dedup[fp].at = Date.now(); dedupSave(); }
+  const inboxFile = path.join(INBOX, task.id + '.json');
+  if (fs.existsSync(inboxFile)) try { fs.renameSync(inboxFile, inboxFile + '.done'); } catch (e) {}
+  event('task_uncertain', { taskId: task.id });
+}
+function startRecovery(task, key, sessionId, rec) {
+  rec.recovering = true; rec.recoverySettled = false; rec.resub = 0;
+  rec.recoveryEndsAt = Date.now() + RECOVERY_MS;
+  setStatus(task.id, 'recovering', { sessionId, recoveryEndsAt: new Date(rec.recoveryEndsAt).toISOString() });
+  event('task_recovery_started', { taskId: task.id, sessionId, windowMs: RECOVERY_MS });
+  const cleanup = () => { running.delete(task.id); busySessions.delete(key); };
+  const settleRecovered = (text, via) => { if (rec.recoverySettled) return; rec.recoverySettled = true; clearTimeout(rec.watchdog); cleanup(); finishRecovered(task, key, sessionId, text, via); heartbeat(); };
+  const settleUncertain = () => { if (rec.recoverySettled) return; rec.recoverySettled = true; clearTimeout(rec.watchdog); cleanup(); finishUncertain(task, key, sessionId); heartbeat(); };
+  const settleCancelled = () => { if (rec.recoverySettled) return; rec.recoverySettled = true; clearTimeout(rec.watchdog); cleanup(); finishCancelled(task, sessionId, 'sent'); heartbeat(); };
+  const spawnListener = () => {
+    if (rec.recoverySettled) return;
+    if (rec.cancelRequested) { settleCancelled(); return; }
+    const remaining = Math.max(1, Math.round((rec.recoveryEndsAt - Date.now()) / 1000));
+    if (Date.now() >= rec.recoveryEndsAt) { settleUncertain(); return; }
+    const helper = spawn(PYBIN, [path.join(BASE, 'recover.py'), '--session-id', sessionId, '--seconds', String(remaining)], { stdio: ['ignore', 'pipe', 'pipe'] });
+    rec.child = helper;
+    let buf = '';
+    helper.stdout.on('data', d => {
+      buf += d;
+      let idx;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx); buf = buf.slice(idx + 1);
+        let msg = null; try { msg = JSON.parse(line); } catch (e) {}
+        if (!msg) continue;
+        if (msg.type === 'reply' && msg.text) settleRecovered(String(msg.text), msg.via);
+        else if (msg.type === 'ready') event('task_recovery_listening', { taskId: task.id });
+      }
+    });
+    helper.stderr.on('data', () => {});
+    helper.on('error', () => { if (!rec.recoverySettled) { event('task_recovery_listener_error', { taskId: task.id }); settleUncertain(); } });
+    helper.on('close', () => {
+      if (rec.recoverySettled) return;
+      if (rec.cancelRequested) { settleCancelled(); return; }
+      if (Date.now() < rec.recoveryEndsAt && rec.resub < RECOVERY_MAX_RESUB) {
+        rec.resub++;
+        event('task_recovery_resubscribe', { taskId: task.id, attempt: rec.resub });
+        setTimeout(spawnListener, 1000);
+      } else settleUncertain();
+    });
+  };
+  rec.watchdog = setTimeout(() => { if (!rec.recoverySettled) { try { rec.child.kill('SIGKILL'); } catch (e) {} settleUncertain(); } }, RECOVERY_MS + 5000);
+  spawnListener();
 }
 const LOCK = path.join(BASE, 'watcher.lock');
 try {

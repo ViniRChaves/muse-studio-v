@@ -27,6 +27,12 @@ jobs:
       - name: Build Windows (NSIS + ZIP)
         shell: bash
         run: packaging/node_modules/.bin/electron-builder --projectDir src -c "$GITHUB_WORKSPACE/packaging/electron-builder.yml" --win
+      - name: RELEASE INTEGRITY GATE (estrutural — Windows)
+        shell: bash
+        run: node src/tools/verify-package.js dist-eb/win-unpacked/resources/app
+      - name: RELEASE INTEGRITY GATE (funcional — Windows)
+        shell: bash
+        run: node src/tools/functional-gate.js "dist-eb/win-unpacked/Muse Studio V.exe" gate-work
       - name: Nomes canonicos + SHA-256
         shell: bash
         run: |
@@ -57,6 +63,8 @@ jobs:
         run: npm --prefix src test
       - name: Build Linux (AppImage + DEB + tar.gz)
         run: packaging/node_modules/.bin/electron-builder --projectDir src -c "$GITHUB_WORKSPACE/packaging/electron-builder.yml" --linux
+      - name: RELEASE INTEGRITY GATE (estrutural — Linux)
+        run: node src/tools/verify-package.js dist-eb/linux-unpacked/resources/app
       - name: Nomes canonicos + SHA-256
         run: |
           cd dist-eb
@@ -88,6 +96,8 @@ jobs:
         run: npm --prefix src test
       - name: Build macOS arm64 (DMG + ZIP)
         run: packaging/node_modules/.bin/electron-builder --projectDir src -c "$GITHUB_WORKSPACE/packaging/electron-builder.yml" --mac --arm64
+      - name: RELEASE INTEGRITY GATE (estrutural — macOS arm64)
+        run: node src/tools/verify-package.js "$(ls -d dist-eb/mac*/Muse\ Studio\ V.app/Contents/Resources/app | head -1)"
       - name: Nomes canonicos + SHA-256
         run: |
           cd dist-eb
@@ -117,6 +127,8 @@ jobs:
         run: npm --prefix src test
       - name: Build macOS x64 (DMG + ZIP)
         run: packaging/node_modules/.bin/electron-builder --projectDir src -c "$GITHUB_WORKSPACE/packaging/electron-builder.yml" --mac --x64
+      - name: RELEASE INTEGRITY GATE (estrutural — macOS x64)
+        run: node src/tools/verify-package.js "$(ls -d dist-eb/mac*/Muse\ Studio\ V.app/Contents/Resources/app | head -1)"
       - name: Nomes canonicos + SHA-256
         run: |
           cd dist-eb
@@ -148,7 +160,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --title "Muse Studio V $TAG" --notes-file docs/RELEASE_NOTES_6.2.0.md
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --title "Muse Studio V $TAG" --notes-file docs/RELEASE_NOTES_6.2.1.md
           find rel-assets -type f -exec gh release upload "$TAG" {} --clobber \;
           gh release view "$TAG" --json assets --jq '.assets[].name'
   publish-macos-x64:
@@ -167,5 +179,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --title "Muse Studio V $TAG" --notes-file docs/RELEASE_NOTES_6.2.0.md
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --title "Muse Studio V $TAG" --notes-file docs/RELEASE_NOTES_6.2.1.md
           find rel-assets -type f -exec gh release upload "$TAG" {} --clobber \;

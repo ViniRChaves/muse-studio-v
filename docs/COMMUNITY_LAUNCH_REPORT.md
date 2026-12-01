@@ -1,148 +1,121 @@
-# Community Launch Report — Muse Studio V
+# COMMUNITY LAUNCH — Final report (FINAL GATE, secs.1-8)
 
-Missions: FINAL GATE (readiness) + COMMUNITY LAUNCH — EXECUTION.
-Executed 2026-12-01. Feature freeze in force throughout. This report
-records only verified facts and links; announced numbers are never
-presented as results.
+Muse Studio V 6.2.0 — 2026-12-01. Feature freeze in force: this mission
+fixed, verified and prepared the launch; it added no features.
 
-## 1. Discord — Muse Gadgets (official community)
+## GitHub — final state
 
-- **PUBLISHED** 2026-12-01 16:06 -03 in #projects (forum), server
-  Muse Gadgets, account iammvi (joined the server this round via the
-  official invite linked from gadgets.muse.ai).
-- URL: https://discord.com/channels/1550625028041875497/1577400480814993478
-- Rules verified BEFORE posting (#community-guide + #projects
-  guidelines): member software projects are the channel's purpose;
-  AI-built/AI-assisted content is not prohibited; video attachments
-  allowed; posting guidelines followed (one post per project, what it
-  does, current state, what works / what doesn't, next question; tags
-  Software + Working prototype).
-- Content: the author's approved EXECUTION text, verbatim, with the
-  28-second community clip attached as a playable video. The post also
-  asks the SDK team for guidance on the residual terms question.
-- No other channels, no DMs, no tags. Post re-verified visible after a
-  session drop and re-login; not duplicated.
+- `main` and `public-ready` are synchronised at the same commit; the
+  integration was a fast-forward (no force push). Before this mission,
+  `main` still showed the pre-6.2 README with the retired claims
+  ("Develop without limits", "No paid APIs", "Everything is local") —
+  exactly the inconsistency an external review found. The public README
+  (EN + PT-BR) now carries the official slogan **Build beyond the
+  editor.**, the 6.2.0 download table with the macOS Intel row marked
+  pending, and the real suite size (48 test files — the READMEs briefly
+  said 47 after the contract tests landed; corrected).
+- Repository description and homepage already matched the official short
+  description; verified. Unauthenticated access to the repo, README,
+  docs and release was verified from a signed-out fetch.
+- Tag `v6.2.0` points at the release commit whose required CI is green
+  on Windows, macOS and Ubuntu.
 
-## 2. Official Meta showcase / Gadget SDK channels
+## CI
 
-- gadgets.muse.ai was fetched and inspected: the site offers NO
-  showcase submission form for software. Its community routes are the
-  Discord server (used, above) and the SDK GitHub repository.
-- facebookincubator/muse-gadget-sdk accepts issues/PRs about the SDK
-  itself; promotional posts do not belong there. Guidance on the
-  residual terms doubt (SDK Terms sec.5) is requested inside the
-  Discord presentation instead.
-- The community hardware library (muse-hardware-lib) is ESP32-only:
-  NOT ELIGIBLE for a desktop application.
-- Conclusion: there is no official Meta showcase program this project
-  can submit to; the official community presentation is the Discord
-  post. Status: DONE via Discord; showcase form: NOT ELIGIBLE.
+Required CI (windows-2022, macos-latest, ubuntu-latest; npm ci + full
+suite; no continue-on-error) is green on the tagged commit. The runs for
+the final README commit were queued at report time (GitHub runner
+congestion affected every queue that day, including macOS).
 
-## 3. Product Hunt
+**macOS intermittent failures — investigated, not assumed.** Two macOS
+suite failures were observed during PUBLIC READY (one in required CI,
+one as the release workflow's suite gate); neither reproduced — the same
+commits passed the full macOS suite before and after, and the release
+gate passed on re-run. To identify the failing test instead of blaming
+the runner, a per-file diagnostic workflow was run on macos-latest
+(branch `ci-diag2`); at report time it was still in GitHub's macOS queue,
+so the failing test is **not yet identified** and this item stays open
+honestly. Timer-sensitive tests exist (bridge timeouts, an fs-watch test
+with a 20 ms wait) and are the prime suspects under runner load.
 
-- Account verified 2026-12-01: signed in as @vinirchaves (ViRChaves),
-  avatar and name set, no bio yet. Account age is NOT displayed
-  anywhere on the profile, so the >=1-week rule could not be confirmed
-  from the profile; the submission flow itself showed NO eligibility
-  warning or block at any step.
-- **DRAFT CREATED** (not launched, not scheduled):
-  https://www.producthunt.com/products/muse-studio-v?launch=muse-studio-v
-  Filled: name, tagline (50/60 chars), website, the approved
-  description verbatim, logo 240x240, gallery of 5 real 1270x760
-  captures, tags Developer Tools / Open Source / Artificial
-  Intelligence (Product Hunt allows only 3 launch tags; Productivity
-  was dropped), maker comment saved verbatim with the honest
-  limitations (Windows validated, macOS/Linux experimental, Intel
-  build pending, unsigned, independent, not a Meta product).
-- Optional fields left empty: pricing, video (Product Hunt takes a
-  hosted video URL; the trailers are local files), interactive demo.
-- Next step is the author's: review the draft and choose the launch
-  day (launches start 00:01 PT; scheduling up to 30 days ahead).
+## Release and platforms
 
-## 4. LinkedIn
+v6.2.0 published with 11 assets (7 packages + 3 SHA256SUMS + SBOM).
+Windows x64: **Supported**, validated end to end (installed from the
+public release; checksum verified). macOS Apple Silicon: packages
+published, **Experimental**. macOS Intel: build still in the GitHub
+macos-13 queue at report time; the workflow attaches it to the release
+automatically — the launch does not block on it, and every public text
+(README, website, release notes — the notes were corrected in this
+mission) now says so instead of promising it. Linux x86_64: published,
+**Experimental**. Linux ARM64: not built (declared). Nothing is
+code-signed or notarized; that is stated everywhere, and no material
+recommends disabling OS protections.
 
-- Published 2026-12-01 ~07:59 -03 (SHOWCASE mission; NOT duplicated):
-  https://www.linkedin.com/feed/update/urn:li:ugcPost:7533484691429990400/
-- Metrics read from the author's own analytics 2026-12-01 16:11 -03:
-  46 impressions, 11 members reached, 0 reactions, 0 comments,
-  0 shares, 0 saves. Recorded as-is.
+## Website — final validation
 
-## 5. X
+- Independent QA pass (desktop 1919x998): showcase, trailer, FAQ,
+  downloads and PT page functional; it found three real defects, all
+  fixed in this mission (below). It could not resize its viewport, so
+  the responsive gate was closed separately:
+- **Viewport matrix run for real** (headless Chromium with device
+  emulation, on the author's PC): 360x800, 390x844, 430x932, 768x1024,
+  1440x900, 2560x1080 — **no horizontal overflow at any size**
+  (scrollWidth == innerWidth everywhere), 9 showcase tabs and all
+  download links present at every size, PT page checked at 390x844,
+  and **zero console errors/exceptions** captured across all loads.
+- Fixes shipped: the AI Workspace tab showed a Settings/Guardian
+  capture (a mislabeled asset) — replaced with a real Agent-layout
+  capture taken from the installed 6.2.0; macOS platform cards
+  (EN + PT) no longer claim Intel builds exist; PT page completed
+  (platform heading, download-center label, case-study links, edition
+  label — the slogan itself stays in English as the brand line);
+  download links restyled as proper touch targets; PLATFORM_SUPPORT
+  link now points at `main`.
+- A short website tour video was recorded from the live site (smooth
+  scroll, showcase tab switches, FAQ) and is in the press kit
+  (`website-tour.mp4`, ~52 s). Known minor issue, declared: the product
+  trailer opens with ~7 s of static logo card (the author's official
+  trailer, left as authored).
 
-- SUSPENDED by the author's decision of 2026-12-01 (reaffirmed in the
-  EXECUTION brief). Nothing posted. The prepared X text remains
-  archived in the press kits only.
+## Compliance (Gadget SDK)
 
-## 6. GitHub readiness (sec.10) and baseline (sec.13)
+Terms re-read live on 2026-12-01; `docs/GADGET_SDK_COMPLIANCE.md` gained
+a re-verification addendum: no Token embedded or distributed (each user
+pairs their own account), no account sharing, no circumvention,
+independent and non-commercial, no suggestion of Meta endorsement. The
+residual question — the SDK is "not a developer platform" — is not
+hidden: the official community post explicitly asks the Gadget SDK team
+for guidance on the integration and its appropriate use.
 
-- Discussions: ENABLED today. Topics: 15 set (electron, ide,
-  code-editor, monaco-editor, ai-agent, open-source, desktop-app,
-  windows, macos, linux, pixel-art, developer-tools, muse,
-  gadget-sdk, agentic-workflow). Labels already present.
-- Three genuine issues opened as contribution calls:
-  #1 Validate the Linux build on a real distribution (help wanted);
-  #2 Validate the macOS build on a real Mac (help wanted);
-  #3 Intermittent macOS test-suite failure — help identify it
-  (bug, help wanted). No artificial engagement of any kind.
-- Baseline (GitHub API, 2026-12-01 ~16:05 -03): stars 1, forks 0,
-  watchers 0; release downloads raw: v6.2.0 = 15 (several are our own
-  verification downloads — stated openly), v6.1.0 = 0, v6.0.0 = 1.
+## Launch channels (sec.7 table — approval required before new channels)
 
-## 7. Opportunity directory (sec.6/7/8) — 33 classified
+| Channel | Rules that decide it | Text | Video | Eligibility | Status |
+|---|---|---|---|---|---|
+| Discord — Muse Gadgets (#projects) | Channel rules to be confirmed live at posting; project-sharing is the channel's purpose | Author's official community text (verbatim) | community-clip.mp4 | Eligible — authorised in SHOWCASE, reaffirmed in this brief | **Pending**: author's Chrome unavailable at execution time; Discord sign-in not yet confirmed |
+| LinkedIn | Own profile, self-promotion allowed | Author's official PT text | Trailer | Done previously | **Published 2026-12-01** — https://www.linkedin.com/feed/update/urn:li:ugcPost:7533484691429990400/ (do not duplicate) |
+| Hacker News — Show HN | **No AI-generated text (not even edits); no automated posting; author must discuss; no vote solicitation** | Author's HN text as a base — **he must rewrite in his own words and post manually** | None (text forum) | Project eligible; agent publication prohibited by the rules | Awaiting the author |
+| Reddit — r/opensource | Promotional flair required; OSI licence (MIT OK); self-promo <10% of activity; **AI-generated content is ban-worthy**; no drive-by posts | Author-written | None | Conditional on his genuine participation | Awaiting the author |
+| Reddit — r/electronjs | Promotion only with prior moderator permission | Modmail first | None | Conditional (permission) | Not started |
+| DEV Community | #showdev for launches; AI assistance must be disclosed; AI-assisted articles must not promote the author's own product → the post must be his own writing, with disclosure (the build story itself is the disclosure) | Technical article by the author | Trailer embed | Eligible with disclosure + his authorship | Awaiting the author |
+| Product Hunt | Personal account at least 1 week old; no upvote requests; no bots or mass messaging | Tagline (<=60 chars) + description from the main text | Trailer + screenshots | Eligible if his account meets the age rule (to verify) | Awaiting approval/verification |
+| X (@The0mori) | — | SHOWCASE EN text (prepared, unpublished) | Short video | **Conflict**: he cancelled X on 2026-12-01; this brief lists X among previously authorised channels | Awaiting his decision |
+| Brazilian dev communities | Vary by community; check before posting | Main text, PT version by the author | Trailer PT | To be selected by technical relevance | Not started |
 
-Full directory with per-channel rules, AI-content restrictions and
-status lives in the Launch Center (COMMUNITY-DIRECTORY). Summary:
-- READY (prepared, awaiting the author's approval to submit):
-  electron/apps PR (official Electron catalog; YAML + icon prepared),
-  cszach/awesome-muse PR (entry prepared), ShipWithMuse form
-  (community Muse-builds catalog; answers prepared).
-- MANUAL ACTION (the community's rules require the author's own
-  writing/posting): Show HN (AI text and automated posting banned),
-  r/opensource (AI content ban-worthy; Promotional flair), r/electronjs
-  (moderator permission first; modmail draft prepared), r/SideProject,
-  DEV Community #showdev (authorship + AI disclosure), TabNews
-  (Brazilian top fit: its terms explicitly welcome a technical Pitch
-  about your own project), DEV PT, He4rt/CollabCode Discords.
-- PENDING APPROVAL (identified, not yet prepared): AlternativeTo,
-  OpenAlternative, SaaSHub, Uneed, BetaList, Indie Hackers, daily.dev,
-  Hashnode, HackerNoon, Console.dev, Changelog tips, SourceForge, DIO.
-- NOT ELIGIBLE: gadgets.muse.ai showcase (no mechanism),
-  muse-gadget-sdk repo promotion, muse-hardware-lib (hardware only),
-  r/programming (not a showcase venue).
+No prior publications of this project were found on HN, Reddit, DEV or
+Product Hunt (web search, 2026-12-01); LinkedIn is the only prior post.
+Other projects share similar names (e.g. "Muse Studio" for VS Code) —
+ours is always presented as **Muse Studio V** by ViniRChaves.
 
-## 8. Launch Center (sec.5/12/16)
+## Readiness
 
-Created on the author's Desktop: "MUSE STUDIO V — COMMUNITY LAUNCH"
-(35 files): START-HERE, local DASHBOARD.html, PUBLICATIONS registry,
-PRESS-KIT (trailer, website tour, community clip, real screenshots,
-logo, case study, plus the author's new 60-second vertical cut
-registered as an asset), COMMUNITY-DIRECTORY (md + statuses),
-MANUAL-POSTING (rules + verified-facts sheet + modmail draft),
-PRODUCT-HUNT (prep + logo + gallery), SUBMISSIONS-PREPARED,
-METRICS baseline, FEEDBACK log (categories per brief), REPORTS.
-
-## 9. Feedback received
-
-None yet at report time (publications are hours old). The feedback
-log in the Launch Center is the standing register.
-
-## 10. Open items / pendencies
-
-- Product Hunt: author's review + launch-day choice (draft ready).
-- Three prepared submissions await his approval (sec.7 READY list).
-- Manual-action communities await his own posts (kits ready).
-- macOS Intel CI build still queued (run 46710322663); the
-  publish-macos-x64 job attaches assets to v6.2.0 automatically.
-- ci-diag2 diagnostic run still queued; delete the branch after it
-  completes and read its per-file annotations for the flaky test.
-- LinkedIn metrics will grow or not on their own; no automated
-  engagement was or will be made in his name.
-
-## Readiness verdict
-
-CONDITIONAL — the official-community presentation is PUBLISHED and
-verified, the launch infrastructure (GitHub, directory, press kit,
-Product Hunt draft) is complete and honest, and everything that
-remains is either the author's own-hand posting (by those
-communities' rules), his approval for three prepared submissions,
-or external queues (GitHub macOS runners) outside our control.
+**CONDITIONAL.** The product side is READY: GitHub synchronised and
+accurate, release public with honest platform wording, website verified
+across the full viewport matrix with zero console errors, compliance
+posture documented with its open question stated. The launch itself
+cannot be executed unilaterally: the community post waits on the
+author's browser/sign-in, HN/Reddit/DEV require his own hand by their
+rules, X needs his decision after his earlier cancellation, and two
+evidence items sit in GitHub's queues (macOS Intel build; the per-file
+macOS diagnostic). No engagement or results are claimed anywhere in
+this report because none exist yet.

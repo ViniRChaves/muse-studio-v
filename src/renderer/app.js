@@ -171,7 +171,7 @@ async function renderProjTabs(projects) {
 }
 $('#btn-open-folder').addEventListener('click', async () => { const p = await window.studio.projectAdd(); if (p) { renderWelcome(); openProject(p); } });
 async function openProject(p) { try { window.studio.automationOpen(p.id); window.studio.projectTouch(p.id); } catch (e) {}
-  S.project = p; S.tabs = []; S.active = null; S.sel.clear(); S.changed.clear(); S.localEvents = []; S.terms = []; S.activeTerm = null; S.expanded = new Set();
+  disposeAllTabModels(); S.project = p; S.tabs = []; S.active = null; S.sel.clear(); S.changed.clear(); S.localEvents = []; S.terms = []; S.activeTerm = null; S.expanded = new Set();
   $('#view-welcome').classList.add('hidden'); $('#view-app').classList.remove('hidden');
   await window.studio.watch(p.path);
   await loadSessions(); renderProjTabs();
@@ -297,11 +297,15 @@ $('#btn-refresh').addEventListener('click', refreshTree);
 let monacoState = 'loading';
 const LANGS = { js: 'javascript', mjs: 'javascript', cjs: 'javascript', ts: 'typescript', tsx: 'typescript', jsx: 'javascript', html: 'html', htm: 'html', css: 'css', json: 'json', md: 'markdown', py: 'python', svg: 'xml', xml: 'xml', txt: 'plaintext', bat: 'bat', ps1: 'powershell', sh: 'shell' };
 function langOf(rel) { return LANGS[(rel.split('.').pop() || '').toLowerCase()] || 'plaintext'; }
+// BUG-012: modelos Monaco identificados pelo caminho absoluto do projeto.
+// URIs relativos (so o nome do arquivo) colidem entre projetos e ate na
+// mesma sessao quando um modelo orfao ja existe; getModel reutiliza.
+function disposeAllTabModels() { for (const t of S.tabs) { for (const k of ['model', 'splitModel']) { if (t[k]) { try { t[k].dispose(); } catch (e) {} t[k] = null; } } } const em = document.getElementById('editor-split'); if (em) em.classList.add('hidden'); S.splitRel = null; }
+function modelUriFor(rel, suffix) { const base = S.project ? String(S.project.path).replace(/\\/g, '/') + '/' + rel : rel; return window.__monaco.Uri.file(base + (suffix || '')); }
 function initMonaco() {
   try {
-    self.MonacoEnvironment = { getWorkerUrl: function () { return 'vendor/monaco/vs/base/worker/workerMain.js'; } };
     require.config({ paths: { vs: 'vendor/monaco/vs' } });
-    require(['vs/editor/editor.main'], () => {
+    require(['vs/editor/editor.main'], () => { const eb = $('#ed-error'); if (eb) eb.classList.add('hidden'); $('#monaco').classList.remove('hidden'); $('#editor').classList.add('hidden');
       window.__monaco = monaco; monacoState = 'ready';
       monaco.editor.defineTheme('muse-dark', { base: 'vs-dark', inherit: true, rules: [], colors: { 'editor.background': '#1F1F1F', 'editor.lineHighlightBackground': '#2A2A2A', 'editorLineNumber.foreground': '#858585', 'editorIndentGuide.background1': '#303030' } }); monaco.editor.defineTheme('muse-midnight', { base: 'vs-dark', inherit: true, rules: [], colors: { 'editor.background': '#191D27', 'editor.lineHighlightBackground': '#232838', 'editorLineNumber.foreground': '#5C6376', 'editorIndentGuide.background1': '#2A2F42' } }); monaco.editor.defineTheme('muse-oled', { base: 'vs-dark', inherit: true, rules: [], colors: { 'editor.background': '#000000', 'editor.lineHighlightBackground': '#0A0A0A', 'editorLineNumber.foreground': '#5F5F5F', 'editorIndentGuide.background1': '#1F1F1F' } });
       monaco.editor.defineTheme('muse-light', { base: 'vs', inherit: true, rules: [], colors: { 'editor.background': '#FFFFFF', 'editor.lineHighlightBackground': '#F0F0F0' } });
@@ -311,10 +315,20 @@ function initMonaco() {
       window.__ed.onDidChangeModelContent(() => { const t = tab(); if (t) { t.dirty = window.__ed.getValue() !== t.saved; renderTabs(); scheduleAutosave(); } });
       window.__ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => saveTab());
       if (S.active) showTabInEditor(tab());
-    });
-  } catch (e) { monacoState = 'failed'; }
-  setTimeout(() => { if (monacoState === 'loading') { monacoState = 'failed'; $('#monaco').classList.add('hidden'); $('#editor').classList.remove('hidden'); $('#sb-msg').textContent = 'Monaco indisponível — editor simples ativo'; } }, 7000);
+    }, (err) => { activateEmergencyEditor(err && err.message ? err.message : String(err)); });
+  } catch (e) { activateEmergencyEditor(e && e.message ? e.message : String(e)); }
+  setTimeout(() => { if (monacoState === 'loading') activateEmergencyEditor('tempo limite de 7s ao carregar o Monaco'); }, 7000);
 }
+function activateEmergencyEditor(reason) {
+  monacoState = 'failed';
+  try { console.error('[editor] Monaco indisponivel: ' + reason); } catch (e) {}
+  $('#monaco').classList.add('hidden');
+  const ta = $('#editor'); ta.classList.remove('hidden');
+  const t = tab(); if (t && document.activeElement !== ta) ta.value = t.content;
+  $('#sb-msg').textContent = 'Monaco indisponível — editor simples ativo';
+  const bar = $('#ed-error'); if (bar) { bar.classList.remove('hidden'); const tx = $('#ed-error-text'); if (tx) tx.textContent = 'O editor avancado (Monaco) nao carregou. Estas a usar o editor simples: o conteudo esta preservado e podes editar e salvar normalmente.'; }
+}
+$('#ed-retry').addEventListener('click', () => { const bar = $('#ed-error'); if (bar) bar.classList.add('hidden'); $('#editor').classList.add('hidden'); $('#monaco').classList.remove('hidden'); $('#sb-msg').textContent = ''; initMonaco(); });
 function applyEditorOpts() { if (window.__ed) { const o = { fontSize: Number(SET.fontsize) || 13, fontFamily: SET.edfont || 'Consolas', wordWrap: SET.wrap === '1' ? 'on' : 'off', minimap: { enabled: SET.minimap === '1' } }; window.__ed.updateOptions(o); if (window.__ed2) window.__ed2.updateOptions(o); } const ta = $('#editor'); ta.style.fontSize = (Number(SET.fontsize) || 13) + 'px'; ta.style.fontFamily = SET.edfont || 'Consolas'; }
 function tab(rel) { return S.tabs.find(t => t.rel === (rel || S.active)); }
 function editorGet(t) { if (monacoState === 'ready' && window.__ed && t && t.model && window.__ed.getModel() === t.model) return window.__ed.getValue(); return t ? t.content : ''; }
@@ -323,7 +337,7 @@ async function loadVS(rel) { if (!S.project || VS[rel]) return; try { const raw 
 function showTabInEditor(t) {
   if (!t) return;
   if (monacoState === 'ready' && window.__monaco) {
-    if (!t.model) t.model = window.__monaco.editor.createModel(t.content, langOf(t.rel), window.__monaco.Uri.file(t.rel));
+    if (!t.model) { const uri = modelUriFor(t.rel); t.model = window.__monaco.editor.getModel(uri) || window.__monaco.editor.createModel(t.content, langOf(t.rel), uri); }
     const curTab = S.tabs.find(x => x.model && window.__ed.getModel() === x.model);
     if (curTab && curTab.rel !== t.rel) { const vs = window.__ed.saveViewState(); if (vs) { VS[curTab.rel] = vs; try { window.studio.settingsSet('vs:' + S.project.id + ':' + curTab.rel, JSON.stringify(vs)); } catch (e) {} } }
     window.__ed.setModel(t.model);
@@ -342,7 +356,7 @@ async function openFile(rel) {
   }
   await loadVS(rel); S.active = rel; showCenter('editor'); showTabInEditor(t); renderTabs(); persistTabs();
 }
-function closeTab(rel, force) { if (!force && S.pinned && S.pinned.has(rel)) { toast('Aba fixada — usa o menu de contexto da aba para desafixar'); return; } if (S.project && rel) { S.closedStack = S.closedStack || []; S.closedStack.push(rel); S.closedStack = S.closedStack.slice(-12); try { window.studio.settingsSet('closed:' + S.project.id, JSON.stringify(S.closedStack)); } catch (e) {} } const i = S.tabs.findIndex(t => t.rel === rel); if (i >= 0) { const t = S.tabs[i]; if (t.model) t.model.dispose(); S.tabs.splice(i, 1); persistTabs(); if (S.active === rel) { S.active = S.tabs.length ? S.tabs[S.tabs.length - 1].rel : null; if (S.active) showTabInEditor(tab()); } renderTabs(); } }
+function closeTab(rel, force) { if (!force && S.pinned && S.pinned.has(rel)) { toast('Aba fixada — usa o menu de contexto da aba para desafixar'); return; } if (S.project && rel) { S.closedStack = S.closedStack || []; S.closedStack.push(rel); S.closedStack = S.closedStack.slice(-12); try { window.studio.settingsSet('closed:' + S.project.id, JSON.stringify(S.closedStack)); } catch (e) {} } const i = S.tabs.findIndex(t => t.rel === rel); if (i >= 0) { const t = S.tabs[i]; if (t.model) t.model.dispose(); if (t.splitModel) t.splitModel.dispose(); S.tabs.splice(i, 1); persistTabs(); if (S.active === rel) { S.active = S.tabs.length ? S.tabs[S.tabs.length - 1].rel : null; if (S.active) showTabInEditor(tab()); } renderTabs(); } }
 function renderProblems() { const box = $('#problems-list'); if (!box || !window.__monaco) return; let erros = 0, avisos = 0; const rows = [];
   for (const t of S.tabs) { if (!t.model) continue; const ms = window.__monaco.editor.getModelMarkers({ resource: t.model.uri }); for (const mk of ms) { const err = mk.severity >= 8; if (err) erros++; else avisos++; rows.push({ rel: t.rel, line: mk.startLineNumber, col: mk.startColumn, msg: mk.message, err }); } }
   const badge = $('#prob-count'); if (badge) { badge.textContent = String(erros + avisos); badge.classList.toggle('hidden', (erros + avisos) === 0); badge.classList.toggle('has-err', erros > 0); }
@@ -375,10 +389,10 @@ $('#ctab-split').addEventListener('click', async () => {
   if (!others.length) { toast('Abre outro arquivo para dividir'); return; }
   const t = others[others.length - 1]; S.splitRel = t.rel;
   $('#editor-split').classList.remove('hidden'); $('#split-name').textContent = t.rel;
-  if (monacoState === 'ready' && window.__monaco) { if (!t.model) t.model = window.__monaco.editor.createModel(t.content, langOf(t.rel), window.__monaco.Uri.file(t.rel + '.split')); window.__ed2.setModel(t.model); }
+  if (monacoState === 'ready' && window.__monaco) { if (!t.splitModel) { const uri = modelUriFor(t.rel, '.split'); t.splitModel = window.__monaco.editor.getModel(uri) || window.__monaco.editor.createModel(t.content, langOf(t.rel), uri); } window.__ed2.setModel(t.splitModel); }
 });
 $('#split-close').addEventListener('click', () => { $('#editor-split').classList.add('hidden'); S.splitRel = null; });
-$('#split-save').addEventListener('click', async () => { const t = tab(S.splitRel); if (t) { if (monacoState === 'ready' && t.model) { t.content = t.model.getValue(); } await saveTab(t); } });
+$('#split-save').addEventListener('click', async () => { const t = tab(S.splitRel); if (t) { if (monacoState === 'ready' && t.splitModel) { t.content = t.splitModel.getValue(); if (t.model && t.model.getValue() !== t.content) t.model.setValue(t.content); } await saveTab(t); } });
 $('#ctab-md').addEventListener('click', async () => { const t = tab(); if (!t) return; const html = await window.studio.md(editorGet(t)); $('#md-title').textContent = t.rel; $('#md-body').innerHTML = html; wireCodeCopy($('#md-body')); showCenter('md'); });
 $('#md-close').addEventListener('click', () => showCenter('editor'));
 function showConflict(rel) {
@@ -396,7 +410,7 @@ async function refreshCheckpoints() {
   if (!S.project) return;
   const cps = await window.studio.checkpoints(S.project.id, S.project.path).catch(() => []);
   const box = $('#cp-list'); box.innerHTML = cps.length ? '' : '<p class="muted pad">Sem checkpoints.</p>';
-  for (const c of cps) { const d = document.createElement('div'); d.className = 'cp'; d.innerHTML = '<strong>' + esc(c.label || 'checkpoint') + '</strong><br><span class="muted">' + esc(c.createdAt) + ' · ' + c.files.length + ' arquivos</span>'; const b = document.createElement('button'); b.textContent = 'Restaurar'; b.addEventListener('click', async () => { const ok = await modal({ title: 'Restaurar checkpoint?', text: 'O projeto volta a este estado. Um checkpoint de segurança do estado atual é criado antes.', okLabel: 'Restaurar' }); if (!ok) return; const r = await window.studio.checkpointRestore(S.project.id, S.project.path, c.id); toast('Restaurado. Segurança: ' + (r.safetyCheckpoint || '—')); refreshTree(); refreshCheckpoints(); }); d.appendChild(b);
+  for (const c of cps) { const d = document.createElement('div'); d.className = 'cp'; d.innerHTML = '<strong>' + esc(c.label || 'checkpoint') + '</strong><br><span class="muted">' + esc(c.createdAt) + ' · ' + c.files.length + ' arquivos</span>'; const b = document.createElement('button'); b.textContent = 'Restaurar'; b.addEventListener('click', async () => { const ok = await modal({ title: 'Restaurar checkpoint?', text: 'O projeto volta exatamente a este estado: arquivos criados depois do checkpoint serao removidos. Um checkpoint de seguranca do estado atual e criado antes, por isso o restauro pode ser desfeito.', okLabel: 'Restaurar' }); if (!ok) return; const r = await window.studio.checkpointRestore(S.project.id, S.project.path, c.id); toast('Restaurado. Segurança: ' + (r.safetyCheckpoint || '—')); refreshTree(); refreshCheckpoints(); }); d.appendChild(b);
   const bv = document.createElement('button'); bv.textContent = 'Verificar'; bv.addEventListener('click', async () => { try { const v = await window.studio.checkpointVerify(S.project.id, c.id); toast(v.legacy ? 'Checkpoint legado (v1): sem hashes para verificar' : v.ok ? 'Integridade OK: ' + v.checked + ' arquivos' : 'CORROMPIDO: ' + (v.corrupt.concat(v.missing).slice(0, 3).join(', '))); } catch (e) { toast('Verificar falhou: ' + e.message); } }); d.appendChild(bv);
   const bd2 = document.createElement('button'); bd2.textContent = 'Diferenças'; bd2.addEventListener('click', async () => { try { const df = await window.studio.checkpointDiff(S.project.id, S.project.path, c.id); toast('Diff: +' + df.added.length + ' novos · ~' + df.changed.length + ' alterados · -' + df.removed.length + ' removidos · ' + df.unchanged + ' iguais'); } catch (e) { toast('Diff falhou: ' + e.message); } }); d.appendChild(bd2);
   const bx = document.createElement('button'); bx.textContent = 'Apagar'; bx.addEventListener('click', async () => { const ok = await modal({ title: 'Apagar checkpoint?', text: 'Esta ação não pode ser desfeita. Conteúdo partilhado com outros checkpoints é preservado.', okLabel: 'Apagar' }); if (!ok) return; try { await window.studio.checkpointRemove(S.project.id, c.id); toast('Checkpoint apagado'); refreshCheckpoints(); } catch (e) { toast('Apagar falhou: ' + e.message); } }); d.appendChild(bx); box.appendChild(d); }
@@ -473,19 +487,29 @@ $('#chat-in').addEventListener('input', () => {
 });
 $('#chat-in').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
 $('#btn-send').addEventListener('click', sendChat);
+let chatSending = false;
 async function sendChat() {
+  if (chatSending) return; // BUG-008: cliques/Enter repetidos nao duplicam o envio
   if (!S.project || !S.session) { toast('Abre um projeto primeiro'); return; }
   const st = await window.studio.status(); if (!st.bridge.alive) { toast('Ponte inativa — o chat não envia. Vê o diagnóstico (✚).'); return; }
   const text = $('#chat-in').value.trim(); if (!text) return;
+  const pid = S.project.id, sid = S.session.id;
   const mode = $('#chat-mode').value;
   const attach = S.attach.slice(); const image = S.image;
-  $('#chat-in').value = ''; S.attach = []; S.image = null; renderAttach();
+  chatSending = true;
   try {
-    const r = await window.studio.chatSend(S.project.id, S.session.id, text, mode, attach, image);
+    const r = await window.studio.chatSend(pid, sid, text, mode, attach, image);
+    // So depois do registo duravel da tarefa: limpa o compositor apenas se
+    // o texto nao mudou entretanto, e o rascunho apenas se ainda for
+    // exatamente a mensagem enviada (texto novo do utilizador fica intacto).
+    if ($('#chat-in').value.trim() === text) $('#chat-in').value = '';
+    S.attach = []; S.image = null; renderAttach();
+    try { const d = await window.studio.settingsGet('draft:' + pid + ':' + sid, ''); if (d && d.trim() === text) await window.studio.settingsSet('draft:' + pid + ':' + sid, ''); } catch (e) {}
     await addMsg('user', text, { mode });
-    S.pending.set(r.taskId, { t0: Date.now(), sessionId: S.session.id }); if (r.contextUsed && (r.contextUsed.memories || r.contextUsed.files)) toast('Contexto injetado: ' + r.contextUsed.memories + ' memorias, ' + r.contextUsed.files + ' arquivos relevantes (' + r.contextUsed.chars + ' caracteres)');
+    S.pending.set(r.taskId, { t0: Date.now(), sessionId: sid }); if (r.contextUsed && (r.contextUsed.memories || r.contextUsed.files)) toast('Contexto injetado: ' + r.contextUsed.memories + ' memorias, ' + r.contextUsed.files + ' arquivos relevantes (' + r.contextUsed.chars + ' caracteres)');
     renderPending(); pollTask(r.taskId);
-  } catch (e) { toast('Erro ao enviar: ' + e.message); }
+  } catch (e) { toast('Erro ao enviar: ' + e.message); } // compositor intacto: a mensagem nao se perde
+  finally { chatSending = false; }
 }
 function renderPending() {
   const box = $('#pending-box'); box.innerHTML = '';
@@ -504,7 +528,7 @@ async function pollTask(tid) {
     const r = await window.studio.chatPoll(S.project.id, p.sessionId, tid);
     if (r.done) {
       S.pending.delete(tid); renderPending();
-      if (S.session && p.sessionId === S.session.id) await addMsg('assistant', r.ok ? r.reply : ('[Erro da ponte] ' + (r.error || 'sem resposta')), { dur: fmtDur(r.startedAt, r.finishedAt) });
+      if (S.session && p.sessionId === S.session.id) await addMsg('assistant', r.ok ? r.reply : (r.uncertain ? (r.error || 'sem resposta') : ('[Erro da ponte] ' + (r.error || 'sem resposta'))), { dur: fmtDur(r.startedAt, r.finishedAt) });
       if (SET.notify === '1') window.studio.notify('Muse Studio V', r.ok ? 'Tarefa concluída (' + fmtDur(r.startedAt, r.finishedAt) + ')' : 'Tarefa terminou com erro');
       refreshTree(); renderTimeline(); renderSessionList();
       return;
@@ -552,16 +576,26 @@ async function newPtyTerm() {
   if (!S.project) { toast('Abre um projeto para usar o terminal'); return; }
   const av = await window.studio.termPtyAvailable().catch(e => ({ ok: false, error: e.message }));
   if (!av.ok) { toast('PTY indisponivel neste sistema: ' + (av.error || '')); return; }
+  if (typeof window.Terminal !== 'function' || !window.FitAddon) {
+    modal({ title: 'Terminal grafico indisponivel', text: 'O componente visual do terminal (xterm) nao carregou, por isso nenhuma sessao foi iniciada e nenhum processo ficou ativo. O terminal de linha continua disponivel. Se o problema persistir, reinstala a aplicacao a partir da release oficial.', okLabel: 'Compreendi' });
+    return;
+  }
   const local = 't' + (++S.termSeq);
   const t = { id: local, sid: null, out: '', kind: 'pty' };
   S.terms.push(t); S.activeTerm = local; renderTerms();
   try { const ss = await window.studio.termPtyOpen(S.project.path, 100, 30); t.sid = ss.id; mountPtyView(t); renderTerms(); }
-  catch (e) { toast('Erro ao abrir terminal PTY: ' + e.message); }
+  catch (e) {
+    if (t.sid) { try { await window.studio.termPtyClose(t.sid); } catch (e2) {} t.sid = null; }
+    const v = ptyViews.get(t.id); if (v) { try { v.term.dispose(); } catch (e2) {} try { v.host.remove(); } catch (e2) {} ptyViews.delete(t.id); }
+    S.terms = S.terms.filter(x => x.id !== t.id); if (S.activeTerm === t.id) S.activeTerm = S.terms.length ? S.terms[S.terms.length - 1].id : null; renderTerms();
+    modal({ title: 'Terminal grafico falhou ao iniciar', text: 'A sessao criada foi encerrada, a aba foi removida e nenhum processo ficou ativo. Detalhe tecnico: ' + e.message, okLabel: 'Compreendi' });
+  }
 }
 function mountPtyView(t) {
   const wrap = $('#term-pty-wrap'); if (!wrap) return;
   const host = document.createElement('div'); host.className = 'pty-host'; wrap.appendChild(host);
-  const term = new Terminal({ fontSize: 12.5, fontFamily: 'Consolas, monospace', cursorBlink: true, scrollback: 5000 });
+  let term;
+  try { term = new Terminal({ fontSize: 12.5, fontFamily: 'Consolas, monospace', cursorBlink: true, scrollback: 5000 }); } catch (e) { host.remove(); throw e; }
   const fit = new FitAddon.FitAddon(); term.loadAddon(fit); term.open(host);
   term.onData(d => { if (t.sid) window.studio.termPtyWrite(t.sid, d).catch(() => {}); });
   term.onResize(({ cols, rows }) => { if (t.sid) window.studio.termPtyResize(t.sid, cols, rows).catch(() => {}); });
@@ -614,7 +648,9 @@ function renderGallery() {
     box.appendChild(d);
   }
 }
+let spriteTimer = null;
 function showAsset(a, fileUrl) {
+  if (spriteTimer) { clearInterval(spriteTimer); spriteTimer = null; }
   S.gameAsset = a; const det = $('#gm-detail'); det.innerHTML = '';
   const h = document.createElement('div'); h.innerHTML = '<strong>' + esc(a.rel) + '</strong> <span class="muted">(clique para abrir no editor)</span>'; h.style.cursor = 'pointer'; h.addEventListener('click', () => openFile(a.rel)); det.appendChild(h);
   if (AUD_RE.test(a.name)) { const au = document.createElement('audio'); au.controls = true; au.src = fileUrl; au.style.marginTop = '10px'; det.appendChild(au); return; }
@@ -626,13 +662,12 @@ function showAsset(a, fileUrl) {
     ctl.innerHTML = '<strong>Folha de sprites</strong><br>Colunas <input type="number" id="gs-cols" value="4" min="1"> Linhas <input type="number" id="gs-rows" value="1" min="1"> FPS <input type="number" id="gs-fps" value="8" min="1"> <button id="gs-play">Animar</button> <button id="gs-px">Editar pixels</button>';
     det.appendChild(ctl);
     const cv = document.createElement('canvas'); cv.width = 220; cv.height = 220; cv.style.marginTop = '10px'; det.appendChild(cv);
-    let timer = null;
     ctl.querySelector('#gs-play').addEventListener('click', () => {
-      if (timer) { clearInterval(timer); timer = null; return; }
+      if (spriteTimer) { clearInterval(spriteTimer); spriteTimer = null; return; }
       const cols = Math.max(1, Number(ctl.querySelector('#gs-cols').value) || 1); const rows = Math.max(1, Number(ctl.querySelector('#gs-rows').value) || 1); const fps = Math.max(1, Number(ctl.querySelector('#gs-fps').value) || 8);
       const fw = img.naturalWidth / cols, fh = img.naturalHeight / rows; let f = 0;
       const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
-      timer = setInterval(() => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(img, (f % cols) * fw, Math.floor(f / cols) * fh, fw, fh, 0, 0, cv.width, cv.height); f = (f + 1) % (cols * rows); }, 1000 / fps);
+      spriteTimer = setInterval(() => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(img, (f % cols) * fw, Math.floor(f / cols) * fh, fw, fh, 0, 0, cv.width, cv.height); f = (f + 1) % (cols * rows); }, 1000 / fps);
     });
     ctl.querySelector('#gs-px').addEventListener('click', () => openPixelEditor(a));
   };
@@ -829,8 +864,8 @@ function dragSplitter(el, target, horizontal) {
     e.preventDefault();
     const move = (ev) => {
       if (horizontal) { target.style.height = Math.max(90, Math.min(560, innerHeight - ev.clientY - 40)) + 'px'; }
-      else if (target.id === 'left') { target.style.width = Math.max(170, Math.min(720, ev.clientX)) + 'px'; }
-      else { target.style.width = Math.max(240, Math.min(860, innerWidth - ev.clientX)) + 'px'; }
+      else if (target.id === 'left') { const rEl = $('#right'); const rW = rEl && rEl.offsetParent !== null ? rEl.offsetWidth : 0; target.style.width = Math.max(170, Math.min(720, innerWidth - rW - 348, ev.clientX)) + 'px'; }
+      else { const lEl = $('#left'); const lW = lEl && lEl.offsetParent !== null && !document.body.classList.contains('side-collapsed') && !document.body.classList.contains('narrow') ? lEl.offsetWidth : 0; target.style.width = Math.max(240, Math.min(860, innerWidth - lW - 348, innerWidth - ev.clientX)) + 'px'; }
     };
     const up = () => { removeEventListener('mousemove', move); removeEventListener('mouseup', up); };
     addEventListener('mousemove', move); addEventListener('mouseup', up);
@@ -876,7 +911,7 @@ $('#btn-hub').addEventListener('click', () => openHub('inicio'));
 $('#hub-close').addEventListener('click', closeHub);
 $('#hub').addEventListener('click', (e) => { if (e.target === $('#hub')) closeHub(); });
 $$('.hub-tabs button').forEach(b => b.addEventListener('click', () => openHub(b.dataset.ht)));
-$('#btn-collapse').addEventListener('click', () => { document.body.classList.toggle('side-collapsed'); });
+$('#btn-collapse').addEventListener('click', () => { if (document.body.classList.contains('narrow')) { document.body.classList.toggle('narrow-open'); return; } document.body.classList.toggle('side-collapsed'); fitPanesToViewport(); });
 function hubCard(title, inner) { return '<div class="hub-card"><h4>' + esc(title) + '</h4>' + inner + '</div>'; }
 async function renderHub() {
   const body = $('#hub-body'); if (!body) return;
@@ -967,7 +1002,7 @@ async function goHome() { if (typeof setActivity === 'function') setActivity('ho
     const dirty = S.tabs.filter(t => t.dirty);
     if (dirty.length) { const ok = await modal({ title: 'Fechar projeto?', text: 'Há ' + dirty.length + ' arquivo(s) com alterações não guardadas (' + dirty.map(t => t.rel).join(', ') + '). O texto fica salvo como rascunho recuperável; o arquivo em disco não muda. ' + extra + '', okLabel: 'Fechar mesmo assim', cancelLabel: 'Ficar no projeto' }); if (!ok) return; for (const t of dirty) persistUnsaved(t); }
   }
-  S.project = null; S.session = null; S.sessions = []; S.tabs = []; S.active = null;
+  disposeAllTabModels(); S.project = null; S.session = null; S.sessions = []; S.tabs = []; S.active = null;
   $('#view-app').classList.add('hidden'); $('#view-welcome').classList.remove('hidden');
   renderWelcome(); renderProjTabs();
 }
@@ -1126,7 +1161,7 @@ $$('#activitybar button[data-act]').forEach(b => b.addEventListener('click', () 
   if (k === 'settings') { $('#btn-settings').click(); return; }
   if (k === 'help') { const mb = [...$$('#menubar .menu-name, #menubar button')].find(x => x.textContent.trim() === t('Ajuda')); if (mb) mb.click(); return; }
   if (!S.project) { toast('Abra um projeto primeiro'); return; }
-  if (k === 'files' || k === 'search' || k === 'git' || k === 'agent') { const lt = { files: 'files', search: 'search', git: 'cps', agent: 'sessions' }[k]; const lb = $$('.ltabs button').find(x => x.dataset.lt === lt); if (lb) lb.click(); const l = $('#left'); if (l && l.style.display === 'none') $('#btn-collapse').click(); setActivity(k); return; }
+  if (k === 'files' || k === 'search' || k === 'git' || k === 'agent') { const lt = { files: 'files', search: 'search', git: 'cps', agent: 'sessions' }[k]; const lb = $$('.ltabs button').find(x => x.dataset.lt === lt); if (lb) lb.click(); const l = $('#left'); if (l && l.style.display === 'none') $('#btn-collapse').click(); if (document.body.classList.contains('narrow')) document.body.classList.add('narrow-open'); setActivity(k); return; }
   setActivity(k);
   if (k === 'teams') openHub('agentes'); else if (k === 'skills') openHub('skills'); else if (k === 'auto') openHub('automacoes'); else if (k === 'tests') openHub('testes'); else if (k === 'game') { const gb = $$('#layout-modes button').find(x => x.dataset.lm === 'game'); if (gb) gb.click(); }
 }));
@@ -1147,7 +1182,7 @@ $('#cr-create').addEventListener('click', async () => {
   try {
     const r = await window.studio.projectCreateTemplate({ name, templateId: creatorTpl, description: $('#cr-desc').value, instructions: $('#cr-instructions').value, git: $('#cr-git').checked });
     if (!r) { toast('Criação cancelada'); return; }
-    closeCreator(); toast('Projeto criado: ' + r.files.length + ' arquivos' + (r.git && r.git.git ? ' · Git iniciado' : ''));
+    closeCreator(); toast('Projeto criado: ' + r.files.length + ' arquivos' + (r.git && r.git.git ? ' · Git iniciado' : '') + (r.sanitizedFrom ? ' · Nome ajustado: "' + r.sanitizedFrom + '" → "' + r.project.name + '" (caracteres invalidos substituidos)' : ''));
     const withClaude = $('#cr-claude').checked; const idea = $('#cr-idea').value.trim();
     await openProject(r.project);
     const mode = $('#cr-mode').value; const sel = $('#chat-mode'); if (sel) sel.value = mode;
@@ -1266,8 +1301,37 @@ const LAYOUT_PRESETS = {
   agentes: { lm: 'agente', left: 272, right: 480, bottom: 300, collapsed: false },
   foco: { lm: 'foco', left: 272, right: 392, bottom: 216, collapsed: true } };
 function captureLayout() { return { lm: ($('#layout').dataset.lm || 'ide'), left: $('#left').offsetWidth, right: $('#right').offsetWidth, bottom: $('#bottom').offsetHeight, bottomHidden: $('#bottom').style.display === 'none', collapsed: document.body.classList.contains('side-collapsed') }; }
-function applyLayout(l) { if (!l) return; setLayoutMode(l.lm || 'ide', true); $('#left').style.width = (l.left || 272) + 'px'; $('#right').style.width = (l.right || 392) + 'px'; $('#bottom').style.height = (l.bottom || 216) + 'px'; $('#bottom').style.display = l.bottomHidden ? 'none' : ''; document.body.classList.toggle('side-collapsed', !!l.collapsed); }
+function applyLayout(l) { if (!l) return; setLayoutMode(l.lm || 'ide', true); $('#left').style.width = (l.left || 272) + 'px'; $('#right').style.width = (l.right || 392) + 'px'; $('#bottom').style.height = (l.bottom || 216) + 'px'; $('#bottom').style.display = l.bottomHidden ? 'none' : ''; document.body.classList.toggle('side-collapsed', !!l.collapsed); fitPanesToViewport(); }
 async function saveProjectLayout() { if (!S.project) return; try { await window.studio.settingsSet('layout:' + S.project.id, JSON.stringify(captureLayout())); } catch (e) {} }
+/* BUG-010: os paineis nunca esmagam o centro. A largura preferida do
+   utilizador fica intacta no estilo; o ajuste e feito com max-width,
+   por isso ao aumentar a janela o layout escolhido volta sozinho.
+   Abaixo de 950px o painel esquerdo vira gaveta sobreposta, aberta
+   pela barra de atividades — nenhuma funcionalidade desaparece. */
+const NARROW_Q = window.matchMedia('(max-width: 950px)');
+function fitPanesToViewport() {
+  const layout = $('#layout'); if (!layout) return;
+  const narrow = NARROW_Q.matches;
+  document.body.classList.toggle('narrow', narrow);
+  if (!narrow) document.body.classList.remove('narrow-open');
+  const left = $('#left'), right = $('#right'); if (!left || !right) return;
+  if (layout.dataset.lm === 'foco') { left.style.maxWidth = ''; right.style.maxWidth = ''; return; }
+  const CENTER_MIN = 300;
+  const avail = window.innerWidth - 48 - 10;
+  const leftGone = narrow || document.body.classList.contains('side-collapsed');
+  const lw = leftGone ? 0 : (parseInt(left.style.width, 10) || 272);
+  const rwPref = parseInt(right.style.width, 10) || 392;
+  const maxR = Math.max(230, avail - lw - CENTER_MIN);
+  const maxL = Math.max(170, avail - Math.min(rwPref, maxR) - CENTER_MIN);
+  right.style.maxWidth = maxR + 'px';
+  left.style.maxWidth = leftGone ? '' : maxL + 'px';
+}
+let fitDeb = null;
+window.addEventListener('resize', () => { clearTimeout(fitDeb); fitDeb = setTimeout(fitPanesToViewport, 100); });
+$('#center').addEventListener('mousedown', () => { if (document.body.classList.contains('narrow-open')) document.body.classList.remove('narrow-open'); });
+if (NARROW_Q.addEventListener) NARROW_Q.addEventListener('change', fitPanesToViewport);
+fitPanesToViewport();
+
 let layoutSaveDeb = null; document.addEventListener('pointerup', () => { clearTimeout(layoutSaveDeb); layoutSaveDeb = setTimeout(saveProjectLayout, 800); });
 const __openProjectA5 = openProject;
 openProject = async function (p) { await __openProjectA5(p); try { const raw = await window.studio.settingsGet('layout:' + p.id, ''); if (raw) applyLayout(JSON.parse(raw)); const pins = await window.studio.settingsGet('pinned:' + p.id, ''); S.pinned = new Set(pins ? JSON.parse(pins) : []); const closed = await window.studio.settingsGet('closed:' + p.id, ''); S.closedStack = closed ? JSON.parse(closed) : []; renderTabs(); } catch (e) {} };
@@ -1339,7 +1403,7 @@ async function renderTimeMachine() { const pid = S.project.id; const [cps, log, 
   for (const b of (builds || []).filter(x => x.project_id === pid).slice(0, 8)) items.push({ when: String(b.created_at).slice(0, 10), kind: 'Build', html: esc(b.kind) + ' · codigo ' + b.code + (b.artifact ? ' · ' + esc(b.artifact) : '') });
   for (const x of (exportsLog || []).filter(x => x.project_id === pid).slice(0, 8)) items.push({ when: String(x.created_at).slice(0, 10), kind: 'Exportacao', html: esc(x.kind || 'zip') + ' · ' + esc(x.path || '') });
   $('#tm-body').innerHTML = items.length ? items.map(i => '<div class="tm-item"><span class="muted">' + esc(i.when) + ' · ' + esc(i.kind) + '</span><div>' + i.html + '</div></div>').join('') : '<p class="muted">Sem checkpoints, commits, builds nem exportacoes neste projeto.</p>';
-  $$('#tm-body [data-tm-restore]').forEach(b => b.addEventListener('click', async () => { const ok = await modal({ title: 'Restaurar checkpoint?', text: 'O estado atual fica salvo num checkpoint de seguranca automatico antes do restauro (Guardian).', okLabel: 'Restaurar' }); if (!ok) return; try { await window.studio.checkpointRestore(pid, S.project.path, b.dataset.tmRestore); await refreshTree(); toast('Checkpoint restaurado'); closeTimeMachine(); } catch (e) { toast('Restauro falhou: ' + e.message); } }));
+  $$('#tm-body [data-tm-restore]').forEach(b => b.addEventListener('click', async () => { const ok = await modal({ title: 'Restaurar checkpoint?', text: 'O projeto volta exatamente a este estado: arquivos criados depois do checkpoint serao removidos. O estado atual fica salvo num checkpoint de seguranca automatico antes do restauro (Guardian), por isso o restauro pode ser desfeito.', okLabel: 'Restaurar' }); if (!ok) return; try { await window.studio.checkpointRestore(pid, S.project.path, b.dataset.tmRestore); await refreshTree(); toast('Checkpoint restaurado'); closeTimeMachine(); } catch (e) { toast('Restauro falhou: ' + e.message); } }));
   $$('#tm-body [data-tm-file]').forEach(b => b.addEventListener('click', async () => { if (!S.active) return; const ok = await modal({ title: 'Substituir arquivo pela versao antiga?', text: 'Um checkpoint de seguranca e criado antes; depois ' + S.active + ' passa a ter o conteudo do commit ' + b.dataset.tmFile.slice(0, 8) + '. Podes desfazer restaurando o checkpoint.', okLabel: 'Substituir' }); if (!ok) return; try { await window.studio.checkpointCreate(pid, S.project.path, 'antes de time-machine'); const content = await window.studio.gitFileAt(pid, b.dataset.tmFile, S.active); await window.studio.write(S.project.path, S.active, content); const t = tab(); if (t) { t.content = content; t.saved = content; t.dirty = false; if (t.model) t.model.setValue(content); showTabInEditor(t); renderTabs(); } toast('Arquivo restaurado da versao ' + b.dataset.tmFile.slice(0, 8)); } catch (e) { toast('Time Machine: ' + e.message); } })); }
 const TOUR_STEPS = [
   { sel: null, title: 'Bem-vindo ao Muse Studio V', text: 'Um ambiente de desenvolvimento completo sobre a sua conta Muse: projetos, editor profissional, agentes, tarefas longas e jogos — sem APIs pagas nem servicos externos. Este guia mostra o essencial em menos de um minuto.' },
@@ -1370,7 +1434,7 @@ $('#rv-close').addEventListener('click', closeReviewCenter);
 $('#rv-refresh').addEventListener('click', renderReviewCenter);
 async function renderReviewCenter() { const pid = S.project.id, root = S.project.path, body = $('#rv-body'); body.innerHTML = '<p class="muted">Carregando…</p>'; let cps = []; try { cps = await window.studio.checkpoints(pid, root); } catch (e) { body.innerHTML = '<p class="muted">Erro: ' + esc(e.message) + '</p>'; return; } if (!cps.length) { body.innerHTML = '<p class="muted">Sem checkpoints neste projeto. Cria um checkpoint antes de uma tarefa do agente para poderes rever e restaurar alterações aqui.</p>'; return; }
   body.innerHTML = cps.slice(0, 20).map(c => '<div class="rv-item"><strong>' + esc(c.label || c.id) + '</strong> <span class="muted">' + esc(String(c.created_at || c.at || c.id).slice(0, 19)) + ' · ' + (Array.isArray(c.files) ? c.files.length : 0) + ' arquivos</span> <button data-rv-diff="' + esc(c.id) + '">Ver diferenças</button> <button data-rv-verify="' + esc(c.id) + '">Verificar integridade</button> <button data-rv-restore="' + esc(c.id) + '">Restaurar tudo…</button><div id="rv-d-' + esc(c.id) + '"></div></div>').join('');
-  $$('#rv-body [data-rv-restore]').forEach(b => b.addEventListener('click', async () => { const ok = await modal({ title: 'Restaurar checkpoint?', text: 'O estado atual fica salvo num checkpoint de segurança automático antes do restauro (Guardian).', okLabel: 'Restaurar' }); if (!ok) return; try { await window.studio.checkpointRestore(pid, root, b.dataset.rvRestore); await refreshTree(); toast('Checkpoint restaurado'); renderReviewCenter(); } catch (e) { toast('Restauro falhou: ' + e.message); } }));
+  $$('#rv-body [data-rv-restore]').forEach(b => b.addEventListener('click', async () => { const ok = await modal({ title: 'Restaurar checkpoint?', text: 'O projeto volta exatamente a este estado: arquivos criados depois do checkpoint serao removidos. O estado atual fica salvo num checkpoint de seguranca automatico antes do restauro (Guardian), por isso o restauro pode ser desfeito.', okLabel: 'Restaurar' }); if (!ok) return; try { await window.studio.checkpointRestore(pid, root, b.dataset.rvRestore); await refreshTree(); toast('Checkpoint restaurado'); renderReviewCenter(); } catch (e) { toast('Restauro falhou: ' + e.message); } }));
   $$('#rv-body [data-rv-verify]').forEach(b => b.addEventListener('click', async () => { const box = $('#rv-d-' + b.dataset.rvVerify); box.innerHTML = '<p class="muted">A verificar…</p>'; try { const v = await window.studio.checkpointVerify(pid, b.dataset.rvVerify); if (v.ok === null) box.innerHTML = '<p class="muted">Checkpoint em formato antigo (sem hashes) — verificação de integridade indisponível.</p>'; else box.innerHTML = '<p>' + (v.ok ? 'Integridade OK' : 'Problemas encontrados') + ' — ' + v.checked + ' arquivos verificados' + (v.corrupt && v.corrupt.length ? ' · corrompidos: ' + v.corrupt.map(esc).join(', ') : '') + (v.missing && v.missing.length ? ' · em falta: ' + v.missing.map(esc).join(', ') : '') + '</p>'; } catch (e) { box.innerHTML = '<p class="muted">Verificação falhou: ' + esc(e.message) + '</p>'; } }));
   $$('#rv-body [data-rv-diff]').forEach(b => b.addEventListener('click', async () => { const id = b.dataset.rvDiff; const box = $('#rv-d-' + id); box.innerHTML = '<p class="muted">A comparar…</p>'; try { const d = await window.studio.checkpointDiff(pid, root, id); const fileBtn = (rel, kind) => '<div>' + esc(rel) + ' <button data-rv-fdiff="' + esc(id) + '|' + esc(rel) + '">Ver diff</button> <button data-rv-frestore="' + esc(id) + '|' + esc(rel) + '">Restaurar arquivo</button></div>'; const fileBtnR = (rel) => '<div>' + esc(rel) + ' <button data-rv-frestore="' + esc(id) + '|' + esc(rel) + '">Restaurar arquivo</button></div>'; box.innerHTML = '<div class="rv-files"><p><strong>Alterados (' + d.changed.length + ')</strong></p>' + (d.changed.map(r => fileBtn(r)).join('') || '<p class="muted">Nenhum.</p>') + '<p><strong>Removidos desde o checkpoint (' + d.removed.length + ')</strong></p>' + (d.removed.map(r => fileBtnR(r)).join('') || '<p class="muted">Nenhum.</p>') + '<p><strong>Novos desde o checkpoint (' + d.added.length + ')</strong></p>' + (d.added.map(r => '<div>' + esc(r) + '</div>').join('') || '<p class="muted">Nenhum.</p>') + '<p class="muted">Sem alterações: ' + d.unchanged + ' arquivos.</p><div class="rv-diff" id="rv-fd-' + esc(id) + '"></div></div>';
     $$('#rv-body [data-rv-frestore]').forEach(fb => fb.addEventListener('click', async () => { const parts = fb.dataset.rvFrestore.split('|'); const ok = await modal({ title: 'Restaurar este arquivo?', text: 'Um checkpoint de segurança é criado antes; depois ' + parts[1] + ' volta ao conteúdo do checkpoint.', okLabel: 'Restaurar arquivo' }); if (!ok) return; try { await window.studio.checkpointRestoreFile(pid, root, parts[0], parts[1]); await refreshTree(); toast('Arquivo restaurado: ' + parts[1]); renderReviewCenter(); } catch (e) { toast('Restauro falhou: ' + e.message); } }));

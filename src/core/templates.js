@@ -63,7 +63,7 @@ function createFromTemplate(parentDir, rawName, templateId, opts) {
   const written = [];
   for (const [rel, content] of Object.entries(files)) { const abs = path.join(dir, rel); fs.mkdirSync(path.dirname(abs), { recursive: true }); fs.writeFileSync(abs, content); written.push(rel); }
   if (opts.instructions) fs.writeFileSync(path.join(dir, 'INSTRUCOES.md'), '# Instrucoes do projeto\n\n' + String(opts.instructions).slice(0, 4000) + '\n');
-  return { dir, name, files: written };
+  return { dir, name, files: written, sanitizedFrom: String(rawName || '').trim() !== name ? String(rawName || '') : null };
 }
 function gitInit(dir) {
   return new Promise((resolve) => { execFile('git', ['init', '-q'], { cwd: dir, timeout: 20000, windowsHide: true }, (err) => { if (err) return resolve({ git: false, reason: String(err.message || err).slice(0, 120) }); execFile('git', ['add', '-A'], { cwd: dir, timeout: 20000, windowsHide: true }, () => resolve({ git: true })); }); });

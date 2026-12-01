@@ -8,7 +8,7 @@
 
 An independent, open-source desktop IDE with experimental Muse integration, project memory, agentic workflows, and creative tools.
 
-![version](https://img.shields.io/badge/version-6.2.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-48%20files%20green-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
+![version](https://img.shields.io/badge/version-6.2.1-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-54%20files%20green-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
 
 **[Leia em Português (Brasil) →](README.pt-BR.md)**
 
@@ -27,6 +27,8 @@ An independent, open-source desktop IDE with experimental Muse integration, proj
 The project started as a personal tool and was rebuilt over several generations (3.0 → 4.0 NEXUS → 5.0 ASCENSION → **V**). The **FOUNDATION update (6.1.0)** consolidated the base: Electron moved to a security-supported line, Guardian 2.0, Time Machine 2.0, Bridge 3.0, a real PTY terminal, secret detection on exports, and real end-to-end tests of the main flows.
 
 The **PUBLIC READY update (6.2.0)** makes the project installable by anyone: a three-OS CI matrix, a Platform Adapter, self-contained installers and packages for Windows, macOS and Linux, a first-run Setup Wizard, an Explore Mode that needs no Muse account, an Agent Review Center for checkpoint diffs and per-file restore, a Connection Doctor, an Update Center, and a modular Agent Provider Interface with the Muse Gadget Adapter as its only implementation. Platform support is stated honestly in [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) — a generated build is never presented as a validated platform.
+
+The **POLISH & RELIABILITY update (6.2.1)** adds no features: it is a full audit-and-repair release. The 6.2.0 packages shipped without the Monaco/xterm frontend (a packaging defect); 6.2.1 generates those files from pinned dependencies and adds a permanent Release Integrity Gate that runs the packaged app before any release can publish. It also fixes bridge reply recovery (late replies are recovered, tasks are never resent), a shutdown hang with terminals open, chat draft resurrection, Markdown tables, small-window layout, and a series of resource leaks. The complete audit trail lives in [`docs/qa/`](docs/qa/).
 
 ## Features
 
@@ -99,7 +101,7 @@ Installers and packages are built by CI for every release — get them from the 
 |---|---|
 | Windows 10/11 (x64) | `Muse-Studio-V-Windows-Setup.exe` (installer) · `Muse-Studio-V-Windows-Portable.zip` |
 | macOS (Apple Silicon) | `Muse-Studio-V-macOS-arm64.dmg` · `.zip` |
-| macOS (Intel) | `Muse-Studio-V-macOS-x64.dmg` · `.zip` *(build still in the CI queue — will be attached to the v6.2.0 release when ready)* |
+| macOS (Intel) | `Muse-Studio-V-macOS-x64.dmg` · `.zip` |
 | Linux (x64) | `Muse-Studio-V-Linux-x86_64.AppImage` · `Muse-Studio-V-Linux-amd64.deb` · `Muse-Studio-V-Linux-x86_64.tar.gz` |
 
 Honest status (details in [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md)): Windows is the validated platform; macOS and Linux builds are experimental. Builds are **not code-signed**: Windows SmartScreen and macOS Gatekeeper will warn on first launch. Your data lives in the per-OS app data folder (`%APPDATA%\muse-studio` on Windows) — **updates never delete it**.

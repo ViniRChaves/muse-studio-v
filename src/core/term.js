@@ -89,6 +89,7 @@ function createPtySession({ cwd, shell, cols, rows, onData, onExit }) {
 function ptyGet(id) { const r = ptySessions.get(id); if (!r) throw new Error('Sessao PTY inexistente: ' + id); return r; }
 function ptyWrite(id, data) { const r = ptyGet(id); if (r.closed) throw new Error('Sessao PTY terminada.'); r.pty.write(String(data)); return true; }
 function ptyResize(id, cols, rows) { const r = ptyGet(id); if (r.closed) return false; r.pty.resize(clampDim(cols, 20, 500, 80), clampDim(rows, 5, 200, 24)); return true; }
-function ptyClose(id) { const r = ptySessions.get(id); if (!r) return false; ptySessions.delete(id); try { r.pty.kill(); } catch (e) {} return true; }
+function ptyClose(id) { const r = ptySessions.get(id); if (!r) return false; ptySessions.delete(id); r.closed = true; try { r.pty.kill(); } catch (e) {} if (process.platform === 'win32') { const pid = r.pty && r.pty.pid; if (pid) { try { execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { timeout: 5000, stdio: 'ignore' }); } catch (e) {} } } return true; }
+function ptyCloseAll() { for (const id of Array.from(ptySessions.keys())) ptyClose(id); }
 function ptyList() { return Array.from(ptySessions.values()).map(r => ({ id: r.id, cwd: r.cwd, shell: r.shell, closed: r.closed })); }
-module.exports = { createSession, writeLine, writeRaw, interrupt, close, list, closeAll, runCommand, ptyAvailable, createPtySession, ptyWrite, ptyResize, ptyClose, ptyList };
+module.exports = { createSession, writeLine, writeRaw, interrupt, close, list, closeAll, runCommand, ptyAvailable, createPtySession, ptyWrite, ptyResize, ptyClose, ptyCloseAll, ptyList };

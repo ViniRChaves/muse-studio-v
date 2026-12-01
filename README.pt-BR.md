@@ -8,7 +8,7 @@
 
 Uma IDE desktop independente e de código aberto, com integração experimental à Muse, memória de projeto, fluxos de trabalho agênticos e ferramentas criativas.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-6.2.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![testes](https://img.shields.io/badge/testes-48%20arquivos%20verdes-1D9E57) ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-F0F0F2)
+![versão](https://img.shields.io/badge/vers%C3%A3o-6.2.1-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![testes](https://img.shields.io/badge/testes-54%20arquivos%20verdes-1D9E57) ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-F0F0F2)
 
 </div>
 
@@ -25,6 +25,8 @@ O **Muse Studio V** é uma IDE desktop multiplataforma (Windows, macOS e Linux) 
 O projeto nasceu como ferramenta pessoal e foi reconstruído ao longo de várias gerações (3.0 → 4.0 NEXUS → 5.0 ASCENSION → **V**). A atualização **FOUNDATION (6.1.0)** consolidou a base: Electron atualizado para uma linha com suporte de segurança, Guardian 2.0, Time Machine 2.0, Bridge 3.0, terminal PTY real, deteção de segredos nas exportações e testes end-to-end reais dos fluxos principais.
 
 A atualização **PUBLIC READY (6.2.0)** torna o projeto instalável por qualquer pessoa: matriz de CI em três sistemas, Platform Adapter, instaladores e pacotes autossuficientes para Windows, macOS e Linux, Assistente de Configuração na primeira execução, Modo Explorar sem conta Muse, Centro de Revisão do Agente para diferenças e restauro por arquivo, Connection Doctor, Update Center e uma Agent Provider Interface modular com o Muse Gadget Adapter como única implementação. O suporte por plataforma está declarado honestamente em [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) — uma compilação gerada nunca é apresentada como plataforma validada.
+
+A atualização **POLISH & RELIABILITY (6.2.1)** não acrescenta funcionalidades: é uma release de auditoria e reparação integral. Os pacotes da 6.2.0 saíram sem o frontend Monaco/xterm (defeito de empacotamento); a 6.2.1 gera esses ficheiros a partir de dependências fixadas e acrescenta um Release Integrity Gate permanente que executa a aplicação empacotada antes de qualquer publicação. Corrige também a recuperação de respostas da ponte (respostas atrasadas são recuperadas, as tarefas nunca são reenviadas), um travamento no encerramento com terminais abertos, o reaparecimento de rascunhos enviados, tabelas Markdown, o layout em janelas pequenas e uma série de vazamentos de recursos. O rasto completo da auditoria está em [`docs/qa/`](docs/qa/).
 
 ## Funcionalidades
 
@@ -97,7 +99,7 @@ Os instaladores e pacotes são construídos pela CI a cada release — baixe-os 
 |---|---|
 | Windows 10/11 (x64) | `Muse-Studio-V-Windows-Setup.exe` (instalador) · `Muse-Studio-V-Windows-Portable.zip` |
 | macOS (Apple Silicon) | `Muse-Studio-V-macOS-arm64.dmg` · `.zip` |
-| macOS (Intel) | `Muse-Studio-V-macOS-x64.dmg` · `.zip` *(compilação ainda na fila da CI — será anexada à release v6.2.0 quando estiver pronta)* |
+| macOS (Intel) | `Muse-Studio-V-macOS-x64.dmg` · `.zip` |
 | Linux (x64) | `Muse-Studio-V-Linux-x86_64.AppImage` · `Muse-Studio-V-Linux-amd64.deb` · `Muse-Studio-V-Linux-x86_64.tar.gz` |
 
 Estado honesto (detalhes em [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md)): o Windows é a plataforma validada; as compilações para macOS e Linux são experimentais. As compilações **não são assinadas**: o SmartScreen do Windows e o Gatekeeper do macOS avisam na primeira execução. Os seus dados vivem na pasta de dados da app de cada sistema (`%APPDATA%\muse-studio` no Windows) — **as atualizações nunca os apagam**.

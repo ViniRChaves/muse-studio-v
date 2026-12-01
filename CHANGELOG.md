@@ -2,6 +2,24 @@
 
 All notable changes to Muse Studio V are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [6.2.1] — POLISH & RELIABILITY — 2026-12-01
+
+### Fixed
+- **CRITICAL (distribution): the 6.2.0 public packages shipped without the Monaco editor and xterm frontend** (`renderer/vendor/` was excluded from git by an overly broad ignore rule, so CI packaged a checkout without them). Vendor files are now GENERATED at install/build time from lockfile-pinned dependencies (monaco-editor 0.58.0, @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0), and a permanent **Release Integrity Gate** (structural content verification on every platform + a functional test that runs the packaged app: Monaco renders, edits and saves; xterm executes; clean shutdown) blocks any incomplete release.
+- **Bridge reply recovery (BUG-001)**: when the reply stream fails mid-task (observed at ~304 s), the watcher now recovers the late reply through the official subscription interface — without ever resending the task — or ends the task in an honest "uncertain" state with clear guidance, instead of showing a raw technical error.
+- **Shutdown hang (BUG-011)**: closing the app with a PTY terminal open no longer hangs the main process or leaves orphaned shells; teardown runs at before-quit and terminates only the instance's own process trees.
+- **PTY mount failure (BUG-009)**: a terminal whose frontend fails to load no longer leaves an orphaned backend session and a dead tab.
+- **Emergency editor (BUG-005)**: the fallback editor now activates on EVERY Monaco failure path, preserves content both ways, and offers a working retry with a persistent, understandable message.
+- **Monaco model collisions (BUG-012)**: models are keyed by absolute project path and reused safely; reopening projects with restored tabs no longer throws "model already exists", and same-named files in different projects cannot bind the wrong model.
+- **Chat drafts (BUG-008)**: a sent message can no longer resurrect as a draft; the composer is cleared only after durable registration, typing during a send is preserved, and double-send is guarded.
+- **Markdown (BUG-006)**: tables (with alignment and horizontal scroll) and ordered lists render correctly; the renderer passed an XSS battery (script/HTML escaping, dangerous link protocols).
+- **Restore dialogs (BUG-002)** now state plainly that files created after a checkpoint are removed by a full restore, and that the automatic safety checkpoint makes it undoable. **Project name sanitisation (BUG-003)** is now reported to the user instead of happening silently.
+- **Small windows (BUG-010)**: responsive layout — panes clamp to the viewport with a guaranteed 300 px center, and under 950 px the left pane becomes an overlay drawer; verified at 800x600 and at 150%/200% DPI-equivalent widths.
+- **Leaks (BUG-013/014)**: Monaco models are disposed on tab close, project switch and go-home; the split view uses its own model; the sprite-sheet animation timer stops when leaving the asset view.
+
+### Tests
+- Suite grew from 48 to 54 files (qa1-qa6: packaging, shutdown, bridge fault injection, drafts, Markdown/XSS, layout, model lifecycle, release gate), all green. A 20-cycle open/close battery on Windows completed with 0 errors, 0 residual processes and no memory growth. Full evidence: `docs/qa/` (BUG_REGISTER, BRIDGE_RELIABILITY_REPORT, PROCESS_LIFECYCLE_REPORT, MEMORY_AND_PERFORMANCE_REPORT, RELEASE_INTEGRITY_REPORT, FINAL_REPORT).
+
 ## [6.2.0] — PUBLIC READY · Cross-Platform Edition — 2026-12-01
 
 ### Added
