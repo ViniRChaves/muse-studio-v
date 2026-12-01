@@ -1,0 +1,13 @@
+{
+  "name": "muse-studio",
+  "version": "6.0.0",
+  "description": "MUSE STUDIO 4.0 NEXUS \u2014 ambiente de desenvolvimento agentico sobre a conta Muse do utilizador",
+  "main": "main.js",
+  "private": true,
+  "dependencies": {
+    "better-sqlite3": "^11.8.1"
+  },
+  "scripts": {
+    "test": "node tests/run.js && node tests/m1.js && node tests/m2.js && node tests/m3.js && node tests/m4.js && node tests/m5.js && node tests/m6.js && node tests/m7.js && node tests/n1.js && node tests/n2.js && node tests/n3.js && node tests/n4.js && node tests/n5.js && node tests/n6.js && node tests/n7.js && node tests/n8.js && node tests/n9.js && node tests/a1.js && node tests/a2.js && node tests/a3.js && node tests/a4.js && node tests/a5.js && node tests/a6.js && node tests/a7.js && node tests/a8.js && node tests/a9.js && node tests/v2.js && node tests/v3.js && node tests/v4.js && node tests/v5.js && node tests/v6.js && node tests/v7.js && node tests/v8.js && node tests/v10.js"
+  }
+}

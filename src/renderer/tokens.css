@@ -1,0 +1,91 @@
+/* ============================================================
+   MUSE STUDIO V — Design Tokens (camada unica de temas)
+   Todos os componentes usam APENAS estas variaveis semanticas.
+   Temas: dark (Studio Dark, padrao), light (Studio Light),
+   midnight (Studio Midnight), oled (Studio OLED), custom.
+   ============================================================ */
+:root, :root[data-theme="dark"] {
+  --bg: #181818; --bg-titlebar: #181818; --bg-activitybar: #181818;
+  --bg-sidebar: #202020; --bg-sidebar2: #1C1C1C; --bg-editor: #1F1F1F;
+  --bg-panel: #252526; --bg-statusbar: #181818; --bg-menu: #252526;
+  --bg-dialog: #252526; --bg-input: #2A2A2A; --bg-widget: #252526;
+  --bg-hover: #2A2D2E; --bg-active: #37373D; --bg-selection: #264F78;
+  --bg-tab-active: #1F1F1F; --bg-tab-inactive: #181818;
+  --fg: #CCCCCC; --fg-strong: #F0F0F2; --fg-secondary: #9D9D9D; --fg-disabled: #6E6E6E;
+  --fg-on-accent: #FFFFFF; --fg-link: #6899ED;
+  --border: #303030; --border-subtle: #2A2A2A; --border-strong: #454545; --focus: #6899ED;
+  --accent: #6899ED; --accent-hover: #7FA8F0; --accent-dim: #3A5A8C;
+  --success: #4EC9B0; --warning: #E8C268; --error: #F48771; --info: #6899ED;
+  --badge-bg: #4D4D4D; --badge-fg: #FFFFFF;
+  --scrollbar: #424242; --scrollbar-hover: #5A5A5A;
+  --shadow: rgba(0,0,0,0.36);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F3F3F3; --bg-titlebar: #EDEDED; --bg-activitybar: #EDEDED;
+  --bg-sidebar: #F3F3F3; --bg-sidebar2: #EDEDED; --bg-editor: #FFFFFF;
+  --bg-panel: #F3F3F3; --bg-statusbar: #EDEDED; --bg-menu: #FFFFFF;
+  --bg-dialog: #FFFFFF; --bg-input: #FFFFFF; --bg-widget: #FFFFFF;
+  --bg-hover: #E8E8E8; --bg-active: #DCDCDC; --bg-selection: #D6E4F8;
+  --bg-tab-active: #FFFFFF; --bg-tab-inactive: #ECECEC;
+  --fg: #1F1F1F; --fg-strong: #000000; --fg-secondary: #616161; --fg-disabled: #A8A8A8;
+  --fg-on-accent: #FFFFFF; --fg-link: #3B6FD4;
+  --border: #E0E0E0; --border-subtle: #E8E8E8; --border-strong: #C8C8C8; --focus: #3B6FD4;
+  --accent: #3B6FD4; --accent-hover: #2F5FBF; --accent-dim: #B9CFF2;
+  --success: #1E7A34; --warning: #8A6D00; --error: #C72E2E; --info: #3B6FD4;
+  --badge-bg: #C4C4C4; --badge-fg: #1F1F1F;
+  --scrollbar: #C1C1C1; --scrollbar-hover: #A8A8A8;
+  --shadow: rgba(0,0,0,0.16);
+  color-scheme: light;
+}
+:root[data-theme="midnight"] {
+  --bg: #12141C; --bg-titlebar: #12141C; --bg-activitybar: #12141C;
+  --bg-sidebar: #161922; --bg-sidebar2: #14161F; --bg-editor: #191D27;
+  --bg-panel: #1E222E; --bg-statusbar: #12141C; --bg-menu: #1E222E;
+  --bg-dialog: #1E222E; --bg-input: #232838; --bg-widget: #1E222E;
+  --bg-hover: #262B3D; --bg-active: #313850; --bg-selection: #2C4470;
+  --bg-tab-active: #191D27; --bg-tab-inactive: #12141C;
+  --fg: #C9D1E0; --fg-strong: #EDF1F8; --fg-secondary: #8B94A9; --fg-disabled: #5C6376;
+  --fg-on-accent: #FFFFFF; --fg-link: #6899ED;
+  --border: #2A2F42; --border-subtle: #232839; --border-strong: #3D4358; --focus: #6899ED;
+  --accent: #6899ED; --accent-hover: #7FA8F0; --accent-dim: #33507E;
+  --success: #4EC9B0; --warning: #E8C268; --error: #F48771; --info: #6899ED;
+  --badge-bg: #3D4358; --badge-fg: #FFFFFF;
+  --scrollbar: #39415A; --scrollbar-hover: #4A5474;
+  --shadow: rgba(0,0,0,0.4);
+  color-scheme: dark;
+}
+:root[data-theme="oled"] {
+  --bg: #000000; --bg-titlebar: #000000; --bg-activitybar: #000000;
+  --bg-sidebar: #050505; --bg-sidebar2: #030303; --bg-editor: #000000;
+  --bg-panel: #0A0A0A; --bg-statusbar: #000000; --bg-menu: #0D0D0D;
+  --bg-dialog: #0D0D0D; --bg-input: #111111; --bg-widget: #0D0D0D;
+  --bg-hover: #161616; --bg-active: #222222; --bg-selection: #1D3A5C;
+  --bg-tab-active: #000000; --bg-tab-inactive: #050505;
+  --fg: #CCCCCC; --fg-strong: #F0F0F2; --fg-secondary: #9D9D9D; --fg-disabled: #5F5F5F;
+  --fg-on-accent: #FFFFFF; --fg-link: #6899ED;
+  --border: #1F1F1F; --border-subtle: #161616; --border-strong: #333333; --focus: #6899ED;
+  --accent: #6899ED; --accent-hover: #7FA8F0; --accent-dim: #3A5A8C;
+  --success: #4EC9B0; --warning: #E8C268; --error: #F48771; --info: #6899ED;
+  --badge-bg: #333333; --badge-fg: #FFFFFF;
+  --scrollbar: #2B2B2B; --scrollbar-hover: #3F3F3F;
+  --shadow: rgba(0,0,0,0.5);
+  color-scheme: dark;
+}
+:root[data-theme="custom"] { /* base Studio Dark; acento definido pelo utilizador via --accent inline */ }
+:root {
+  --font-ui: "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, "JetBrains Mono", monospace;
+  --fs-ui: 13px; --fs-small: 12px; --fs-title: 14px;
+  --radius-s: 3px; --radius-m: 5px; --radius-l: 8px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --h-titlebar: 38px; --h-statusbar: 24px; --w-activitybar: 48px; --h-tab: 34px; --h-input: 28px;
+  --transition: 80ms ease;
+}
+
+/* V8 — presets de acento sobre os temas (especificidade maior que os blocos de tema;
+   "silver" fica nativo do tema para preservar o contraste do Studio Light) */
+html[data-theme][data-accent="amber"] { --accent: #D97706; --accent2: #E8B34B; --focus: #D97706; }
+html[data-theme][data-accent="green"] { --accent: #1D9E57; --accent2: #3FB96F; --focus: #1D9E57; }
+html[data-theme][data-accent="violet"] { --accent: #8B5CF6; --accent2: #C084FC; --focus: #8B5CF6; }
+html[data-theme][data-accent="rose"] { --accent: #E11D63; --accent2: #FB7185; --focus: #E11D63; }

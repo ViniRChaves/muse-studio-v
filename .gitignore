@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+watcher.lock
+# Runtime da ponte (gerado localmente por cada utilizador)
+bridge/inbox/
+bridge/outbox/
+bridge/status/
+bridge/sessions/
+bridge/cancel/
+bridge/events.jsonl
+bridge/heartbeat.json
+.DS_Store
+Thumbs.db
+src/renderer/vendor/

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-accent="silver">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: file:; media-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob: file:; font-src 'self' data:; connect-src 'self' ws: http://127.0.0.1:* http://localhost:*;">
+<title>Muse Studio V</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="vendor/monaco/vs/editor/editor.main.css">
+</head>
+<body>
+<div id="boot">
+  <div class="boot-box">
+    <div class="boot-logo"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><path d="M5 6 H17 L32 43 L47 6 H59 L38 56 H26 Z" style="fill:var(--fg-strong)"/><path d="M47 6 H59 L43 43 L38 29 Z" fill="#6899ED"/></svg></div>
+    <h1>Muse Studio V</h1>
+    <p class="boot-sub">Develop without limits.</p>
+    <div id="boot-lines"></div>
+    <div id="boot-diag" class="hidden"></div>
+    <button id="boot-skip" class="hidden">Continuar sem ponte (o chat fica indisponível)</button>
+  </div>
+</div>
+<header>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M5 6 H17 L32 43 L47 6 H59 L38 56 H26 Z" style="fill:var(--fg-strong)"/><path d="M47 6 H59 L43 43 L38 29 Z" fill="#6899ED"/></svg><span class="bname">Muse Studio V</span><span class="tag">6.0</span></div>
+  <button class="hbtn" id="btn-home" title="Voltar à Home">Início</button>
+  <nav id="proj-tabs"></nav>
+  <div class="head-actions">
+    <span id="conn" class="pill off">ponte…</span>
+    <button class="hbtn" id="btn-diag" title="Diagnóstico da ponte"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></button>
+    <button id="btn-palette" class="cmd-center" title="Paleta de comandos (Ctrl+K)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><span>Pesquisar ou executar um comando…</span><kbd>Ctrl+K</kbd></button>
+    <button class="hbtn" id="btn-hub" title="Centro: Agentes, Memória, Skills, Automações, Testes (Ctrl+J)">Centro</button>
+    <button class="hbtn" id="btn-collapse" title="Recolher/expandir a barra lateral"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l-5 7 5 7M15 5l5 7-5 7"/></svg></button>
+    <button class="hbtn" id="btn-theme" title="Alternar tema"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17Z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="hbtn" id="btn-bell" title="Notificações"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9.5a6 6 0 0112 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5"/><path d="M10 19a2.2 2.2 0 004 0"/></svg><span id="bell-badge" class="hidden">0</span></button>
+    <button class="hbtn" id="btn-settings" title="Configurações"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
+  </div>
+<nav id="menubar" aria-label="Menus principais"></nav>
+</header>
+<section id="view-welcome">
+  <div class="welcome-inner">
+    <div class="w-brand"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path d="M5 6 H17 L32 43 L47 6 H59 L38 56 H26 Z" style="fill:var(--fg-strong)"/><path d="M47 6 H59 L43 43 L38 29 Z" fill="#6899ED"/></svg><div><h1>Welcome to Muse Studio V</h1><p class="w-slogan">Develop without limits.</p></div></div>
+    <p class="wsub">O seu ambiente de desenvolvimento ligado à <strong>sua conta Muse</strong> — sem APIs pagas, sem outros modelos. As tarefas correm em chats reais da sua conta através da ponte oficial (Gadget SDK).</p>
+    <div class="w-cols">
+      <div class="w-main">
+        <div class="w-sec"><h2>Começar</h2>
+          <div class="w-actions">
+            <button class="w-act primary" id="btn-new-proj">Novo projeto…</button>
+            <button class="w-act" id="btn-open-folder">Abrir pasta…</button>
+            <button class="w-act" id="btn-import-git">Importar repositório Git…</button>
+          </div>
+        </div>
+        <div class="w-sec"><h2>Projetos recentes</h2>
+          <div class="home-tools"><input id="home-search" placeholder="Pesquisar projetos…"><select id="home-sort"><option value="recentes">Mais recentes</option><option value="nome">Nome</option><option value="atividade">Última atividade</option></select><button id="home-view" title="Alternar lista/grade">Lista</button></div>
+          <div id="recent-list"></div>
+        </div>
+      </div>
+      <div class="w-side">
+        <div class="w-sec"><h2>Atividade</h2><div id="home-tasks"><p class="muted">—</p></div>
+          <div class="w-bridge"><h3>Estado da ponte</h3><div id="welcome-bridge">—</div><button id="btn-wdiag">Diagnóstico</button></div>
+        </div>
+        <div class="w-sec"><h2>Recursos</h2>
+          <ul class="w-links">
+            <li><button class="w-link" id="btn-w-tour">Guia de boas-vindas</button></li>
+            <li><button class="w-link" id="btn-w-keys">Atalhos de teclado</button></li>
+            <li><button class="w-link" id="btn-w-center">Centro de ferramentas</button></li>
+            <li><button class="w-link" id="btn-w-manual">Manual rápido</button></li>
+          </ul>
+          <ul class="tips"><li><kbd>Ctrl K</kbd> paleta · <kbd>Ctrl P</kbd> arquivo rápido · <kbd>Ctrl S</kbd> salvar</li><li>Clique direito num projeto: etiquetas, duplicar, arquivar, remover, excluir…</li><li>No chat, <kbd>@arquivo</kbd> anexa contexto; arraste arquivos para o chat</li><li>Modos de trabalho mudam as instruções reais das tarefas</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="view-app" class="hidden">
+  <div id="layout" data-lm="ide">
+    <nav id="activitybar" aria-label="Atividades">
+      <button data-act="home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1Z"/></svg></button>
+      <button data-act="files" title="Explorador"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h4l2 3h6a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2Z"/><path d="M4 8h16"/></svg></button>
+      <button data-act="search" title="Pesquisa"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>
+      <button data-act="git" title="Versões e Git"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="8" r="2.4"/><path d="M6 8.4v7.2M18 10.4c0 4-5 3.4-8.5 5"/></svg></button>
+      <button data-act="agent" title="Agente Muse — sessões"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H9l-5 4Z"/></svg></button>
+      <button data-act="teams" title="Agent Teams"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 15.2c2.3.2 3.7 1.6 4.1 4.3"/></svg></button>
+      <button data-act="skills" title="Habilidades"><svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 00-2 2v4h4a2 2 0 100-4" transform="translate(2 0)"/><path d="M14 3h5a2 2 0 012 2v5h-4a2 2 0 110-4"/><path d="M3 14v5a2 2 0 002 2h4v-4a2 2 0 10-4 0"/><path d="M21 14v5a2 2 0 01-2 2h-5v-4a2 2 0 104 0"/></svg></button>
+      <button data-act="game" title="Game Studio"><svg viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 014.9 6l-.8 3a2.4 2.4 0 01-4.1 1.2L15.4 16H8.6L7 18.2A2.4 2.4 0 012.9 17l-.8-3A5 5 0 017 8Z"/><path d="M8 11v4M6 13h4"/><circle cx="16" cy="12" r="0.6" fill="currentColor"/><circle cx="18" cy="14.5" r="0.6" fill="currentColor"/></svg></button>
+      <button data-act="auto" title="Automações"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg></button>
+      <button data-act="tests" title="Testes e qualidade"><svg viewBox="0 0 24 24"><path d="M10 3h4M11 3v5.2L5.6 17a2.4 2.4 0 002.1 3.5h8.6a2.4 2.4 0 002.1-3.5L13 8.2V3"/><path d="M8 15h8"/></svg></button>
+      <div class="ab-spacer"></div>
+      <span id="ab-bridge" class="ab-dot off" title="Estado da ponte Muse"></span>
+      <button data-act="settings" title="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
+      <button data-act="help" title="Ajuda"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 0112 7.5c1.4 0 2.5 1 2.5 2.2 0 1.7-2.3 1.9-2.3 3.3"/><circle cx="12.2" cy="16.8" r="0.7" fill="currentColor" stroke="none"/></svg></button>
+    </nav>
+    <aside id="left" style="width:272px">
+      <div class="ltabs"><button data-lt="files" class="on">Arquivos</button><button data-lt="search">Busca</button><button data-lt="sessions">Sessões</button><button data-lt="cps">Versões</button><button data-lt="tools">Ferramentas</button></div>
+      <div id="lt-files" class="lt-panel on">
+        <div class="side-tools"><button id="btn-new-file">+ Arquivo</button><button id="btn-new-dir">+ Pasta</button><button id="btn-refresh">Atualizar</button><button id="btn-diff">Diff</button></div>
+        <input id="tree-filter" placeholder="Filtrar arquivos…">
+        <div class="side-tools"><button id="btn-sort" title="Ordenar: nome / tipo">Ordenar: nome</button><button id="btn-hidden" title="Mostrar ou ocultar arquivos ocultos">Ocultos: nao</button><button id="btn-reveal-active" title="Revelar arquivo ativo na arvore">Revelar ativo</button></div>
+        <div id="tree"></div>
+      </div>
+      <div id="lt-search" class="lt-panel">
+        <input id="search-in" placeholder="Procurar em todo o projeto…">
+        <div id="search-results"></div>
+      </div>
+      <div id="lt-sessions" class="lt-panel">
+        <div class="side-tools"><button id="btn-new-session">+ Nova sessão Muse</button></div>
+        <div id="session-list"></div>
+        <p class="muted pad">Cada sessão é um chat independente da sua conta Muse, com estado ao vivo da ponte. ★ = favorita. Sessões diferentes correm em paralelo; a mesma sessão é sequencial.</p>
+      </div>
+      <div id="lt-cps" class="lt-panel">
+        <div class="side-tools"><button id="btn-new-cp">+ Checkpoint agora</button></div>
+        <div id="cp-list"></div>
+        <p class="muted pad">Checkpoints são cópias reais do projeto (sem node_modules/.git). Restaurar cria antes um checkpoint de segurança.</p>
+      </div>
+      <div id="lt-tools" class="lt-panel"><div id="tool-list"><p class="muted pad">A detetar ferramentas…</p></div></div>
+    </aside>
+    <div class="splitter" id="split-left"></div>
+    <main id="center">
+      <div id="ctabs">
+        <div id="file-tabs"></div>
+        <div class="ctab-actions"><button id="ctab-split" title="Editor dividido">Dividir</button><button id="ctab-outline" title="Estrutura: funcoes e classes do arquivo">Estrutura</button><button id="ctab-md" title="Pré-visualizar Markdown">MD</button><button id="ctab-preview">Pré-visualizar</button><button id="ctab-game">Game Studio</button></div>
+      </div>
+      <div id="crumbs"></div>
+      <div id="outline-popup" class="hidden"></div>
+      <div id="conflict-bar" class="hidden"></div>
+      <div id="editor-wrap">
+        <div id="monaco"></div>
+        <textarea id="editor" class="hidden" spellcheck="false"></textarea>
+      </div>
+      <div id="editor-split" class="hidden"><div class="split-head"><span id="split-name">—</span><button id="split-save">Salvar</button><button id="split-close">Fechar divisão</button></div><div id="monaco2"></div></div>
+      <div id="md-wrap" class="hidden"><div class="pv-bar"><strong>Markdown</strong><span class="muted" id="md-title"></span><button id="md-close">Fechar</button></div><div id="md-body"></div></div>
+      <div id="preview-wrap" class="hidden">
+        <div class="pv-bar">
+          <input id="pv-url" placeholder="file://…/index.html ou http://localhost:5173">
+          <button id="pv-go">Ir</button><button id="pv-reload">Recarregar</button>
+          <select id="pv-size"><option value="100%">Tela cheia</option><option value="1280">Desktop 1280</option><option value="768">Tablet 768</option><option value="390">Telemóvel 390</option></select>
+          <button id="pv-external">Abrir fora</button><button id="pv-close">Fechar</button>
+        </div>
+        <div id="pv-holder"><webview id="pv-web" src="about:blank" webpreferences="sandbox=yes,contextIsolation=yes,nodeIntegration=no"></webview></div>
+        <div id="pv-console"><div class="pv-console-head">Consola da página (real)</div><div id="pv-console-lines"></div></div>
+      </div>
+      <div id="game-wrap" class="hidden">
+        <div class="gm-bar"><strong>Game Studio</strong><span class="muted">assets reais do projeto</span><button id="gm-import">Importar asset…</button><button id="gm-pixel">Editor de pixel art</button><button id="gm-run">▶ Executar jogo</button><button id="gm-health">Saude do projeto</button><button id="gm-export">Exportar build jogavel</button><button id="gm-close">Fechar</button></div>
+        <div id="gm-body">
+          <div id="gm-gallery"></div>
+          <div id="gm-detail"><p class="muted">Escolha um asset: imagens mostram pré-visualização; folhas de sprites permitem grade e animação; áudio pode ser reproduzido. Botão direito num asset abre ações (editar pixels, abrir externo…).</p></div>
+        </div>
+        <div id="px-editor" class="hidden">
+          <div class="px-bar"><strong>Pixel art</strong><select id="px-size"><option>16</option><option selected>32</option><option>48</option><option>64</option></select><input type="color" id="px-color" value="#e8b34b"><span id="px-palette"></span><button id="px-erase">Borracha</button><button id="px-fill">Preencher</button><button id="px-undo">Desfazer</button><button id="px-redo">Refazer</button><select id="px-layer"><option value="0">Camada 1</option><option value="1">Camada 2</option></select><button id="px-clear">Limpar</button><button id="px-frame-add">+ Frame</button><button id="px-sheet">Exportar spritesheet</button><button id="px-open">Abrir PNG…</button><label>Nome <input id="px-name" value="sprite.png"></label><button id="px-save" class="primary">Salvar no projeto</button><button id="px-close">Fechar editor</button><button id="px-select">Seleção</button><button id="px-onion">Onion skin</button><button id="px-tileset">Tileset…</button><button id="px-map-open">Mapa…</button><button id="px-pack">Pacote de assets</button></div><div id="px-timeline" class="px-timeline"></div><div id="px-tiles" class="px-timeline"></div>
+          <div class="px-stage"><canvas id="px-canvas" width="512" height="512"></canvas></div>
+          <div id="map-editor" class="hidden"><div class="px-bar"><strong>Editor de mapas</strong><span class="muted">tiles do tileset carregado ou cores; modo colisão pinta a camada de colisões</span><button id="map-mode">Modo: tiles</button><button id="map-export">Exportar map.json</button><button id="map-close">Fechar mapa</button></div><div class="px-stage"><canvas id="map-canvas" width="512" height="512"></canvas></div></div>
+          <p class="muted">Desenha com o rato (botão direito apaga). O fundo em xadrez é transparência real (canal alfa). Salvar escreve o PNG no projeto e ele aparece já na galeria.</p>
+        </div>
+      </div>
+      <div id="diff-wrap" class="hidden">
+        <div class="pv-bar"><strong>Diff lado a lado</strong><span class="muted" id="diff-title">arquivo vs HEAD do git</span><button id="diff-close">Fechar</button></div>
+        <div id="diff-body"></div>
+      </div>
+      <div id="statusbar"><span id="sb-file">—</span><span id="sb-git">git: —</span><span id="sb-watch">monitoramento: —</span><span id="sb-msg"></span></div>
+      <div class="splitter-h" id="split-bottom"></div>
+      <div id="bottom" style="height:216px">
+        <div class="btabs"><button data-bt="terminal" class="on">Terminal</button><button data-bt="problems">Problemas <span id="prob-count" class="prob-badge hidden">0</span></button><button data-bt="tasks">Tarefas</button><button data-bt="timeline">Linha do tempo</button><button data-bt="git">Git</button><button data-bt="server">Servidor</button><span class="bspacer"></span><button id="btn-term-add">+ terminal</button></div>
+        <div id="bt-terminal" class="bt-panel on"><div id="term-tabs"></div><pre id="term-out"></pre><div class="term-line"><span class="prompt">&gt;</span><input id="term-in" placeholder="Comando na pasta do projeto (cd é lembrado por terminal)"></div></div>
+        <div id="bt-problems" class="bt-panel"><div id="problems-list"><p class="muted pad">Sem problemas conhecidos. Os diagnósticos aparecem ao salvar arquivos.</p></div></div>
+        <div id="bt-tasks" class="bt-panel"><div id="task-list"></div></div>
+        <div id="bt-timeline" class="bt-panel"><div id="timeline"></div></div>
+        <div id="bt-git" class="bt-panel"><pre id="git-out">—</pre></div>
+        <div id="bt-server" class="bt-panel"><div class="srv-bar"><input id="srv-cmd" value="python -m http.server 5173"><button id="srv-start">Iniciar servidor</button><button id="srv-stop">Parar</button><button id="srv-open">Abrir no preview</button></div><pre id="srv-log"></pre></div>
+      </div>
+    </main>
+    <div class="splitter" id="split-right"></div>
+    <aside id="right" style="width:392px">
+      <div class="chat-head">
+        <select id="chat-session" title="Sessão Muse"></select>
+        <button class="mini" id="btn-sess-fav" title="Favoritar sessão"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.5l-5.1 2.8L8 13.6 3.7 9.6l5.8-.7Z"/></svg></button>
+        <button class="mini" id="btn-sess-rename" title="Renomear sessão"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 00-3-3L5 17Z"/><path d="M13.5 6.5l3 3"/></svg></button>
+        <button class="mini" id="btn-sess-folder" title="Mover sessão para uma pasta"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h4l2 3h6a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2Z"/></svg></button>
+        <button class="mini" id="btn-chat-full" title="Chat em tela inteira"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4"/></svg></button>
+        <button class="mini danger" id="btn-sess-clear" title="Apagar histórico local desta sessão"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M6.5 7l1 13h9l1-13"/></svg></button>
+        <select id="chat-mode" title="Modo de trabalho (muda as instruções e o comportamento da tarefa)"><option value="chat">Chat</option><option value="code">Code</option><option value="plan">Plan (sem alterações)</option><option value="build">Build</option><option value="deep">Deep Build</option><option value="game">Game</option><option value="creative">Creative</option><option value="research">Research (sem alterações)</option><option value="audit">Audit (sem alterações)</option><option value="debug">Depuração</option></select>
+      </div>
+      <div class="chat-tools"><input id="chat-search" placeholder="Procurar no histórico…"><span id="chat-state" class="muted">pronto</span></div>
+      <div id="chat"></div>
+      <div id="pending-box"></div>
+      <div id="composer">
+        <div id="attach-row"></div>
+        <div id="at-popup" class="hidden"></div>
+        <div id="slash-popup" class="hidden"></div>
+        <textarea id="chat-in" rows="3" placeholder="Pede algo à Muse… @arquivo anexa contexto · Enter envia · arrasta arquivos para aqui"></textarea>
+        <div class="composer-actions"><button id="btn-attach-img" title="Anexar imagem do projeto à próxima mensagem">Imagem…</button><span class="muted" id="queue-info"></span><button id="btn-send">Enviar à Muse</button></div>
+      </div>
+    </aside>
+  </div>
+  <footer id="statusbar">
+    <span id="sb-bridge" class="sb-item" title="Estado da ponte Muse">ponte…</span>
+    <span id="sb-project" class="sb-item"></span>
+    <span id="sb-git" class="sb-item"></span>
+    <span class="sb-spacer"></span>
+    <nav id="layout-modes" title="Modos de interface">
+    <button data-lm="agente">Agente</button><button data-lm="ide" class="on">IDE</button><button data-lm="preview">Preview</button><button data-lm="game">Game Studio</button><button data-lm="foco">Foco</button>
+  </nav>
+    <span id="sb-tasks" class="sb-item"></span>
+    <span id="sb-problems" class="sb-item"></span>
+    <span id="sb-cursor" class="sb-item"></span>
+    <span id="sb-lang" class="sb-item"></span>
+  </footer>
+</section></section>
+<div id="ctx-menu" class="hidden"></div>
+<div id="hub" class="hidden" role="dialog" aria-label="Centro de controlo">
+  <div class="hub-box">
+    <div class="hub-head"><strong>Centro</strong><nav class="hub-tabs"><button data-ht="inicio" class="on">Início</button><button data-ht="agentes">Agentes</button><button data-ht="memoria">Memória</button><button data-ht="skills">Skills</button><button data-ht="extensoes">Extensoes</button><button data-ht="automacoes">Automações</button><button data-ht="testes">Testes</button></nav><button id="hub-close" class="hbtn">Fechar ✕</button></div>
+    <div id="hub-body"></div>
+  </div>
+</div>
+<div id="palette" class="hidden"><div class="pal-box"><input id="pal-in" placeholder="Escreve um comando ou nome de arquivo…"><div id="pal-list"></div></div></div>
+<div id="modal" class="hidden"><div class="modal-box"><h3 id="modal-title">—</h3><p id="modal-text" class="muted"></p><input id="modal-input" class="hidden"><div class="modal-actions"><button id="modal-cancel">Cancelar</button><button id="modal-ok" class="primary">OK</button></div></div></div>
+<div id="notify-panel" class="hidden"><div class="np-head"><strong>Notificações</strong><span class="sp"></span><button id="np-clear">Limpar</button><button id="np-close">Fechar ✕</button></div><div id="np-list"></div></div>
+<div id="settings-modal" class="hidden"><div class="set-box"><h3>Configurações</h3>
+  <input id="set-search" placeholder="Pesquisar configurações…" style="width:100%;margin-bottom:10px">
+  <div class="set-body"><nav class="set-nav"><button data-scat="todas" class="on">Todas</button><button data-scat="aparencia">Aparência</button><button data-scat="editor">Editor</button><button data-scat="agente">Agente (Muse)</button><button data-scat="geral">Geral</button><button data-scat="atalhos">Atalhos de teclado</button><button data-scat="notificacoes">Notificações</button><button data-scat="dados">Dados e projeto</button></nav><div class="set-grid">
+    <fieldset data-scat="aparencia"><legend>Aparência</legend>
+      <label>Tema <select id="set-theme"><option value="dark">Studio Dark</option><option value="light">Studio Light</option><option value="midnight">Studio Midnight</option><option value="oled">Studio OLED</option><option value="custom">Studio Custom</option></select></label>
+      <label>Cor de destaque <select id="set-accent"><option value="silver">Prata/Azul</option><option value="amber">Âmbar</option><option value="green">Verde</option><option value="violet">Violeta</option><option value="rose">Rosa</option></select></label>
+      <label>Tamanho da fonte da interface <input type="number" id="set-uifont" min="12" max="16" step="1"></label>
+      <label>Cor personalizada (tema Custom) <span><input type="color" id="set-accent-hex" value="#6899ED"> <button id="set-accent-clear" title="Remover cor personalizada">Restaurar</button></span></label>
+      <label>Escala da interface <select id="set-uiscale"><option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="120">120%</option></select></label>
+      <label>Densidade <select id="set-density"><option value="confortavel">Confortável</option><option value="compacta">Compacta</option></select></label>
+      <label>Posição do chat <select id="set-chatside"><option value="direita">Direita</option><option value="esquerda">Esquerda</option></select></label>
+    </fieldset>
+    <fieldset data-scat="editor"><legend>Editor</legend>
+      <label>Fonte do editor <input id="set-edfont" placeholder="Consolas, 'Courier New'"></label>
+      <label>Tamanho <input type="number" id="set-fontsize" min="11" max="20" step="1"></label>
+      <label><input type="checkbox" id="set-wrap"> Quebra automática de linhas</label>
+      <label><input type="checkbox" id="set-minimap"> Mini mapa</label>
+      <label><input type="checkbox" id="set-autosave"> Salvar automaticamente (1,5 s após escrever)</label>
+    </fieldset>
+    <fieldset data-scat="agente"><legend>Agente (Muse)</legend>
+      <label><input type="checkbox" id="set-autocp"> Checkpoint automático antes de cada tarefa</label>
+      <label><input type="checkbox" id="set-autobridge"> Arrancar/reparar a ponte automaticamente</label>
+      <label>Instruções personalizadas (acrescentadas a todas as tarefas)<textarea id="set-custom" rows="3" placeholder="Ex.: responde sempre em português; prefere arquivos pequenos…"></textarea></label>
+    </fieldset>
+    <fieldset data-scat="geral"><legend>Geral</legend>
+      <label><input type="checkbox" id="set-notify"> Notificação do Windows quando uma tarefa termina</label>
+      <label>Idioma <select id="set-lang"><option value="pt-BR">Português (Brasil)</option><option value="en" disabled>English (brevemente)</option></select></label>
+      <div class="muted" id="set-bridge">ponte: —</div>
+      <button id="set-diag">Diagnóstico da ponte</button>
+    </fieldset>
+<fieldset data-scat="atalhos"><legend>Atalhos de teclado</legend>
+      <p class="muted">Atalhos fixos: Ctrl+S salvar · Ctrl+Shift+T restaurar aba · Ctrl+=/- zoom do editor · Alt+letra abre menus · F11 tela cheia · Ctrl+` terminal.</p>
+      <label>Paleta de comandos <span class="sc-row"><code id="sc-paleta">Ctrl+K</code><button data-sc="paleta">Gravar novo…</button></span></label>
+      <label>Centro (hub) <span class="sc-row"><code id="sc-centro">Ctrl+J</code><button data-sc="centro">Gravar novo…</button></span></label>
+      <label>Ir para arquivo <span class="sc-row"><code id="sc-ficheiros">Ctrl+P</code><button data-sc="ficheiros">Gravar novo…</button></span></label>
+      <label>Centro de Tarefas <span class="sc-row"><code id="sc-tarefas">Ctrl+Shift+A</code><button data-sc="tarefas">Gravar novo…</button></span></label>
+      <label>Export Center <span class="sc-row"><code id="sc-exportar">Ctrl+Shift+E</code><button data-sc="exportar">Gravar novo…</button></span></label>
+      <button id="sc-reset">Restaurar atalhos padrao</button>
+    </fieldset>
+    <fieldset data-scat="notificacoes"><legend>Notificacoes</legend>
+      <p class="muted">O Centro de Notificacoes regista conclusoes e bloqueios de tarefas longas, exportacoes e builds. As notificacoes do Windows seguem a opcao "Notificacao do Windows" em Geral.</p>
+      <button id="set-notify-open">Abrir Centro de Notificacoes</button>
+      <button id="set-notify-test">Enviar notificacao de teste</button>
+    </fieldset>
+    <fieldset data-scat="dados"><legend>Dados e projeto atual</legend>
+      <div class="muted" id="set-project-info">Sem projeto aberto.</div>
+      <button id="set-export">Exportar configurações (JSON)</button>
+      <button id="set-import">Importar configurações…</button><input type="file" id="set-import-file" accept=".json" class="hidden">
+      <button id="set-clean-project">Limpar dados salvos do projeto atual…</button>
+      <button id="set-reset" class="danger">Restaurar configurações padrao…</button>
+    </fieldset>
+  </div></div>
+  <p class="muted">Limites reais: as respostas chegam completas no fim de cada tarefa (sem streaming — o SDK só devolve a resposta final); a identidade do agente é a da sua conta Muse (o SDK não expõe nome do modelo por tarefa); eventos "PONTE" vêm da ponte e "LOCAL" da monitoramento de arquivos deste PC.</p>
+  <button class="primary" id="set-close">Fechar</button></div></div>
+<div id="toasts"></div>
+<script src="vendor/monaco/vs/loader.js"></script>
+<section id="diagcenter" class="hidden">
+  <div class="hub-box">
+    <div class="hub-head"><h2>Centro de Diagnostico</h2><span class="muted">Saude real da app, da ponte e dos dados — sem segredos.</span><span class="sp"></span><button id="dg-refresh">Atualizar</button><button id="dg-close">Fechar ✕</button></div>
+    <div class="hub-body" style="display:block;overflow:auto"><div id="dg-body"><p class="muted">Carregando…</p></div>
+    <div class="hub-row" style="margin-top:12px"><button id="dg-report">Exportar relatorio de diagnostico</button><button id="dg-data">Abrir pasta de dados</button><button id="dg-bridge">Abrir pasta da ponte</button></div></div>
+  </div>
+</section>
+<section id="timemachine" class="hidden">
+  <div class="hub-box">
+    <div class="hub-head"><h2>Time Machine</h2><span class="muted">Linha do tempo do projeto: checkpoints, commits Git, builds e exportacoes.</span><span class="sp"></span><button id="tm-refresh">Atualizar</button><button id="tm-close">Fechar ✕</button></div>
+    <div class="hub-body" style="display:block;overflow:auto"><div id="tm-body"><p class="muted">Carregando…</p></div></div>
+  </div>
+</section>
+<div id="tour" class="hidden"><div class="tour-card"><h3 id="tour-title"></h3><p id="tour-text"></p><div class="hub-row"><button id="tour-skip">Pular guia</button><span class="sp" style="flex:1"></span><span id="tour-step" class="muted"></span><button id="tour-back">Anterior</button><button id="tour-next" class="primary">Próximo</button></div></div></div>
+<section id="taskcenter" class="hidden">
+  <div class="hub-box">
+    <div class="hub-head"><h2>Centro de Tarefas</h2><span class="muted">Todas as tarefas de todos os projetos, mais o motor de tarefas longas.</span><span class="sp"></span><button id="tc-refresh">Atualizar</button><button id="tc-close">Fechar ✕</button></div>
+    <div class="hub-body" style="display:block;overflow:auto">
+      <h3>Tarefas longas (Long Task Engine)</h3>
+      <p class="muted">Trabalhos extensos divididos em etapas verificaveis, cada uma um turno legitimo na mesma sessao Muse (limite real da ponte: ~600 s/turno). O motor nunca reenvia uma etapa ainda em execucao; falhas repetidas bloqueiam a tarefa para decisao sua.</p>
+      <div class="form-grid"><label>Titulo<input id="lt-title" placeholder="ex.: Construir a versao 1 do site"></label><label>Tentativas por etapa<input id="lt-attempts" type="number" value="2" min="0" max="5"></label></div>
+      <label style="display:block;margin-top:6px">Etapas (uma por linha)<textarea id="lt-steps" rows="4" style="width:100%" placeholder="Planear a estrutura e criar os arquivos base&#10;Implementar a funcionalidade principal&#10;Escrever testes e corrigir o que falhar"></textarea></label>
+      <button class="primary" id="lt-create" style="margin-top:8px">Criar e iniciar tarefa longa</button>
+      <div id="lt-list" style="margin-top:10px"></div>
+      <h3 style="margin-top:20px">Tarefas da ponte (todos os projetos)</h3>
+      <div class="home-tools"><input id="tc-search" placeholder="Pesquisar tarefas…"><select id="tc-filter"><option value="">Todos os estados</option><option value="working">Em execucao</option><option value="queued">Em fila</option><option value="done">Concluidas</option><option value="error">Com erro</option></select></div>
+      <div id="tc-list"></div>
+    </div>
+  </div>
+</section>
+<section id="xcenter" class="hidden">
+  <div class="hub-box">
+    <div class="hub-head"><div class="hub-tabs"><button data-xt="export" class="on">Exportar</button><button data-xt="build">Build &amp; Release</button></div><span class="sp"></span><button id="x-close">Fechar ✕</button></div>
+    <div class="hub-body" style="display:block;overflow:auto">
+      <div id="xt-export">
+        <p class="muted">Projeto atual: <strong id="x-proj">—</strong>. Por defeito ficam de fora: .env e credenciais, chaves privadas, node_modules, .git, caches e arquivos temporarios. Cada ZIP leva MANIFESTO-EXPORTACAO.json com SHA-256 de cada arquivo.</p>
+        <div class="form-grid"><label>Ambito<select id="x-scope"><option value="completo">Projeto completo</option><option value="codigo">Somente codigo-fonte</option><option value="assets">Somente assets</option><option value="docs">Somente documentacao</option></select></label><label>Pre-visualizacao<button id="x-preview-btn">Calcular conteudo e tamanho</button></label></div>
+        <div id="x-preview" class="muted">—</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="x-zip">Exportar ZIP</button><button id="x-assets">Exportar assets (pasta)</button></div>
+        <h3 style="margin-top:18px">Conversas</h3>
+        <div class="form-grid"><label>Formato<select id="x-conv-fmt"><option value="md">Markdown</option><option value="txt">TXT</option><option value="json">JSON</option><option value="html">HTML</option></select></label><label>Alcance<select id="x-conv-scope"><option value="session">Sessao atual</option><option value="all">Todas as conversas do projeto</option></select></label></div>
+        <button id="x-conv" style="margin-top:8px">Exportar conversas</button>
+        <h3 style="margin-top:18px">Historico de exportacoes</h3><div id="x-history"><p class="muted">—</p></div>
+      </div>
+      <div id="xt-build" class="hidden">
+        <p class="muted">Tecnologia detetada: <strong id="b-tech">—</strong>. Os comandos sao construidos pelo Studio a partir das opcoes detetadas (lista branca) e os artefactos sao validados no fim. Nada e publicado externamente.</p>
+        <div id="b-options"></div>
+        <pre id="b-log" style="max-height:220px;overflow:auto;white-space:pre-wrap"></pre>
+        <h3>Historico de builds</h3><div id="b-history"><p class="muted">—</p></div>
+        <h3 style="margin-top:14px">Pedir a Muse</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-bask="fix">Corrigir erros de compilacao</button><button data-bask="release">Preparar versao de producao</button><button data-bask="changelog">Gerar changelog</button><button data-bask="security">Rever seguranca</button><button data-bask="docs">Gerar documentacao</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="creator" class="hidden">
+  <div class="hub-box">
+    <div class="hub-head"><h2>Criar projeto</h2><span class="muted">Modelos reais, arquivos completos. Nenhuma dependencia e instalada automaticamente.</span><span class="sp"></span><button id="cr-close">Fechar ✕</button></div>
+    <div class="hub-body" style="display:block;overflow:auto">
+      <div id="cr-templates" class="home-grid"></div>
+      <div class="form-grid" style="margin-top:14px">
+        <label>Nome do projeto<input id="cr-name" placeholder="ex.: Loja da Maria"></label>
+        <label>Modelo selecionado<input id="cr-template" readonly></label>
+        <label>Descricao<input id="cr-desc" placeholder="Uma frase sobre o projeto"></label>
+        <label>Modo de trabalho<select id="cr-mode"><option value="code">Desenvolvimento</option><option value="build">Construcao</option><option value="plan">Planeamento</option><option value="game">Jogos</option><option value="creative">Criativo</option></select></label>
+      </div>
+      <label style="display:block;margin-top:8px">Instrucoes personalizadas (ficam em INSTRUCOES.md)<textarea id="cr-instructions" rows="2" style="width:100%"></textarea></label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="cr-git"> Inicializar repositorio Git</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="cr-claude"> Criar projeto com a Muse (envia a ideia como primeira tarefa)</label>
+      <label id="cr-idea-wrap" class="hidden" style="display:block;margin-top:6px">A sua ideia<textarea id="cr-idea" rows="3" style="width:100%" placeholder="Descreve o que queres construir…"></textarea></label>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="primary" id="cr-create">Criar projeto</button><span class="muted" id="cr-note">A pasta pai e escolhida no dialogo seguinte.</span></div>
+    </div>
+  </div>
+</section>
+<script src="app.js"></script>
+
+
+</body>
+</html>
