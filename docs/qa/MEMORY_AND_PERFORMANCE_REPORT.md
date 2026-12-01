@@ -50,7 +50,40 @@ Single session: fixture project, Monaco file open, one PTY
 terminal, sampled every 2 minutes for 30 minutes.
 Results are appended below when the run completes.
 
-<!-- SOAK-RESULTS -->
+## Prolonged stability test (soak) - RESULTS (2026-12-01)
+
+30 minutes, isolated profile (soak1), fixture project open with a
+Monaco file and 1 PTY terminal, sampled every 2 minutes (working
+set summed over the instance's own process tree; shared pages
+counted per process, so absolutes are overstated and only the
+trend is interpreted).
+
+| Sample | Minute | Processes | Working set (MB) |
+|---|---|---|---|
+| 1 | 2 | 9 | 641.2 |
+| 2 | 4 | 9 | 589.8 |
+| 3 | 6 | 9 | 587.5 |
+| 4 | 8 | 9 | 589.4 |
+| 5 | 10 | 9 | 513.7 |
+| 6 | 12 | 9 | 304.4 |
+| 7 | 14 | 9 | 305.8 |
+| 8 | 16 | 9 | 329.9 |
+| 9 | 18 | 9 | 322.1 |
+| 10 | 20 | 9 | 266.4 |
+| 11 | 22 | 9 | 255.5 |
+| 12 | 24 | 9 | 249.4 |
+| 13 | 26 | 9 | 251.0 |
+| 14 | 28 | 9 | 248.9 |
+| 15 | 30 | 9 | 251.0 |
+
+Result: process count constant at 9 for the whole run; working
+set DECLINED from 641.2 MB (first sample, still carrying
+startup effects) to a stable ~250 MB plateau - no growth trend
+and no leak signature. The app then exited on command with
+**0 residual processes**. One sampling stall occurred mid-run
+when a snapshot helper child hung; it was terminated and
+sampling resumed - the app under test was unaffected.
+
 
 ## Optimisations applied (measured, DEEP RELIABILITY sec.10)
 

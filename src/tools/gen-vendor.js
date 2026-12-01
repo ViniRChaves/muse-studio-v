@@ -9,7 +9,7 @@
    is missing, so a broken generation can never ship silently. */
 const fs = require('fs');
 const path = require('path');
-const SRC = __dirname.replace(/\/tools$/, '');
+const SRC = path.dirname(__dirname);
 const NM = path.join(SRC, 'node_modules');
 const OUT = path.join(SRC, 'renderer', 'vendor');
 function cpDir(from, to) { fs.mkdirSync(to, { recursive: true }); for (const e of fs.readdirSync(from, { withFileTypes: true })) { const s = path.join(from, e.name), d = path.join(to, e.name); if (e.isDirectory()) cpDir(s, d); else if (e.isFile()) fs.copyFileSync(s, d); } }

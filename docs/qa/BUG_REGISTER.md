@@ -528,3 +528,38 @@ OPEN -> FIXED -> RETESTED. Evidence is real (CDP runs on the installed
   and the disk receives the split edit. Validated on the rig:
   split edit -> save -> file on disk contains the edit.
   Regression assertion: tests/qa5.js.
+
+## BUG-016 - Vendor generation crashed on Windows (postinstall), breaking npm ci and the Windows CI job
+- Module: src/tools/gen-vendor.js (BUG-004 fix tooling). Severity: **P1**
+  (blocked the Windows CI job and would have blocked the Windows
+  release build, which also starts from npm ci).
+  Root cause: the source root was computed as
+  __dirname.replace(/\/tools$/, '') - a FORWARD-slash pattern.
+  On Windows __dirname uses backslashes, so the replace never
+  matched, SRC stayed at src/tools, and node_modules was looked
+  up at src/tools/node_modules, which does not exist: the
+  postinstall crashed with MODULE_NOT_FOUND and npm ci failed.
+  Linux and macOS (forward slashes) were unaffected.
+- Evidence: GitHub CI runs 46766385896 and 46766986334 - the
+  windows-2022 job failed at the "Instalar dependencias
+  (lockfile)" step while ubuntu-latest passed both times.
+  Reproduced locally with Windows Node v22.14.0 (same
+  MODULE_NOT_FOUND), then fixed and re-verified on the same
+  Windows Node: gen-vendor OK, 148 files, identical to the
+  Linux result. Process lesson, recorded honestly: the earlier
+  "validated on Windows" statement for vendor generation had
+  in fact exercised the tool under WSL (Linux) Node; the first
+  true Windows-Node execution was this reproduction.
+- Status: FIXED (Cycle 3, release phase). SRC is now
+  path.dirname(__dirname). Full suite green after the fix
+  (54 files). Awaiting CI confirmation on the pushed commit.
+
+## OBS-001 - Intermittent macOS suite failure (not a 6.2.1 regression)
+- GitHub CI run 46766385896: the macos-latest job failed at the
+  suite step. The next run (46766986334), on byte-identical
+  code (docs-only delta), passed macOS completely. Classified
+  as the previously known unidentified intermittent failure
+  (see the ci-diag2 investigation; suspects include a 20 ms
+  fs-watch timing assertion in n7). It remains under
+  observation and is NOT closed; it does not reproduce on
+  demand on Linux or Windows.
