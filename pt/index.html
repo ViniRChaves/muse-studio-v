@@ -45,7 +45,7 @@
     <h1 class="anim a2">Build beyond <span class="accent">the editor.</span></h1>
     <p class="slogan anim a3">Um workspace de desenvolvimento independente e de código aberto que combina código, fluxos de trabalho assistidos por IA, memória de projeto e ferramentas criativas.</p>
     <div class="meta anim a3">
-      <span>Versão pública 6.1.0</span><span>6.2.0 Cross-Platform Edition em preparação</span><span>Windows · macOS · Linux</span>
+      <span>Versão pública 6.2.0</span><span>Cross-Platform Edition</span><span>Windows · macOS · Linux</span>
     </div>
     <div class="cta anim a4">
       <a class="btn primary" href="#downloads">Download</a>
@@ -191,8 +191,8 @@
   <h2 class="rv">Baixe o Muse Studio V</h2>
   <p id="os-detect" class="rv"></p>
   <div class="dl-note rv d1">
-    <p style="margin-bottom:8px"><strong>Versão pública atual: 6.1.0 (FOUNDATION).</strong> Baixe-a na página da <a href="https://github.com/ViniRChaves/muse-studio-v/releases/latest">release mais recente</a>. Nota honesta: o instalador da 6.1 instala a aplicação a partir da pasta <em>App</em> que acompanha o código-fonte — veja o README para a estrutura exata.</p>
-    <p style="margin-bottom:0"><strong>A caminho com a 6.2.0:</strong> instaladores e pacotes autossuficientes para Windows (Setup + Portátil), macOS (DMG para Apple Silicon e Intel) e Linux (AppImage, DEB, tar.gz) — já gerados pela CI a cada alteração, publicados com checksums SHA-256 e notas de release. As compilações macOS Intel ainda estão na fila da CI no momento em que isto é escrito; nada aqui aponta para um arquivo que não existe.</p>
+    <p style="margin-bottom:8px"><strong>Versão pública atual: 6.2.0 (PUBLIC READY · Cross-Platform Edition)</strong> — pacotes autossuficientes, publicados com checksums SHA-256 e um SBOM na <a href="https://github.com/ViniRChaves/muse-studio-v/releases/tag/v6.2.0">página da release</a>. Downloads diretos:</p><p style="margin-bottom:8px"><a href="https://github.com/ViniRChaves/muse-studio-v/releases/download/v6.2.0/Muse-Studio-V-Windows-Setup.exe">Windows Setup (124,7 MB)</a> · <a href="https://github.com/ViniRChaves/muse-studio-v/releases/download/v6.2.0/Muse-Studio-V-Windows-Portable.zip">Windows Portátil ZIP (157,4 MB)</a> · <a href="https://github.com/ViniRChaves/muse-studio-v/releases/download/v6.2.0/Muse-Studio-V-macOS-arm64.dmg">macOS Apple Silicon DMG (126,1 MB)</a> · <a href="https://github.com/ViniRChaves/muse-studio-v/releases/download/v6.2.0/Muse-Studio-V-macOS-arm64.zip">macOS ZIP (122,5 MB)</a> · <a href="https://github.com/ViniRChaves/muse-studio-v/releases/download/v6.2.0/Muse-Studio-V-Linux-x86_64.AppImage">Linux AppImage (131,2 MB)</a> · <a href="https://github.com/ViniRChaves/muse-studio-v/releases/download/v6.2.0/Muse-Studio-V-Linux-amd64.deb">Linux DEB (106,1 MB)</a> · <a href="https://github.com/ViniRChaves/muse-studio-v/releases/download/v6.2.0/Muse-Studio-V-Linux-x86_64.tar.gz">Linux tar.gz (125,1 MB)</a></p><p style="margin-bottom:0">Os pacotes macOS Intel ainda estão na fila da CI do GitHub e serão anexados à mesma release quando terminarem; nada aqui aponta para um arquivo que não existe. As compilações não são assinadas — verifique os checksums SHA-256 publicados com a release.</p>
+    
   </div>
   <ul class="clean rv d2" style="margin-top:18px">
     <li><strong>Sua própria conta Muse (opcional).</strong> Para usar as funcionalidades de agente, instale o Muse Gadget SDK oficial e pareie sua conta — o aplicativo nunca pede sua senha. Sem ela, o Modo Explorar oferece o workspace local completo.</li>
@@ -206,9 +206,9 @@
   <h2 class="rv">Onde ele está, honestamente</h2>
   <table class="status-table rv d1">
     <tr><th style="width:26%">Área</th><th>Estado</th></tr>
-    <tr><td>Aplicação</td><td>Versão 6.1.0 instalada e validada na máquina do autor, incluindo um rollback ensaiado para a 6.0.0 e de volta, com os dados intactos. A versão 6.2.0 está em preparação numa branch dedicada.</td></tr>
-    <tr><td>Testes e CI</td><td>47 arquivos de testes automatizados, todos aprovados — e a suíte agora passa verde no GitHub Actions em Windows, macOS e Ubuntu a cada alteração.</td></tr>
-    <tr><td>Compilações multiplataforma</td><td>A CI gera pacotes Windows (NSIS + ZIP), Linux (AppImage + DEB + tar.gz) e macOS Apple Silicon (DMG + ZIP). O macOS Intel está em fila na CI. As compilações não são assinadas.</td></tr>
+    <tr><td>Aplicação</td><td>A versão 6.2.0 (Cross-Platform Edition) é a release pública atual: empacotamento multiplataforma, Platform Adapter, Assistente de Configuração, Modo Explorar, Centro de Revisão do Agente, Connection Doctor e Update Center. A linha 6.1.0 foi validada na máquina do autor com rollback ensaiado e dados intactos.</td></tr>
+    <tr><td>Testes e CI</td><td>48 arquivos de testes automatizados, todos aprovados — e a suíte agora passa verde no GitHub Actions em Windows, macOS e Ubuntu a cada alteração.</td></tr>
+    <tr><td>Compilações multiplataforma</td><td>A release 6.2.0 traz pacotes Windows (NSIS + ZIP), Linux (AppImage + DEB + tar.gz) e macOS Apple Silicon (DMG + ZIP), com checksums SHA-256 e SBOM. O macOS Intel ainda está na fila da CI e será anexado à release quando compilado. As compilações não são assinadas.</td></tr>
     <tr><td>Integração Muse</td><td>Respostas reais verificadas através da ponte local e do Muse Gadget SDK oficial no Windows. O SDK não é uma plataforma de desenvolvimento, por isso esta integração é experimental por natureza; as outras plataformas estão classificadas em conformidade.</td></tr>
     <tr><td>Limites conhecidos</td><td>A restauração é faseada e registrada, não globalmente atômica. Alguns textos longos de ajuda permanecem em PT-BR em todos os idiomas. As interfaces gráficas de macOS e Linux ainda não foram executadas em hardware real pelo projeto.</td></tr>
   </table>
