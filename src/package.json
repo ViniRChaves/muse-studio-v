@@ -1,7 +1,7 @@
 {
   "name": "muse-studio",
   "version": "6.1.0",
-  "description": "MUSE STUDIO 4.0 NEXUS — ambiente de desenvolvimento agentico sobre a conta Muse do utilizador",
+  "description": "An independent, open-source desktop IDE with experimental Muse integration, project memory, agentic workflows, and creative tools.",
   "main": "main.js",
   "private": true,
   "dependencies": {
@@ -12,5 +12,6 @@
     "test": "node tests/run-all.js"
   },
   "electronRuntime": "45.5.0",
-  "author": "Vinicius Ribeiro Chaves"
+  "author": "Vinicius Ribeiro Chaves <ViniRChaves@users.noreply.github.com>",
+  "homepage": "https://vinirchaves.github.io/muse-studio-v/"
 }
