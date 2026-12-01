@@ -13,7 +13,11 @@ ok('F11: preload expoe toggle/isFullscreen', pre.includes('toggleFullscreen:') &
 ok('F11: renderer usa a IPC (com fallback DOM)', js.includes('window.studio.toggleFullscreen()'));
 ok('editor: acoes estilo VS Code registadas', ['v.uppercase', 'v.lowercase', 'v.joinlines', 'v.duplicateline', 'v.sortlines', 'v.trimtrailing'].every(id => js.includes("id: '" + id + "'")));
 ok('editor: atalhos documentados no modal de ajuda', js.includes('Ctrl+Shift+U MAIUSCULAS') && js.includes('Alt+J juntar linhas'));
-ok('privacidade: context.js sem nome de dispositivo pessoal', !ctx.includes('327RRN3') && !ctx.includes('DESKTOP-'));
-ok('privacidade: nenhum caminho pessoal no codigo-fonte da app', !fs.readFileSync(path.join(R, 'tools', 'perf.js'), 'utf8').includes('/home/vinic') && !fs.readFileSync(path.join(R, 'tools', 'live-teams-test.js'), 'utf8').includes('Users/vinic'));
+const PII_RX = [/\/home\/[a-z0-9._-]+\//i, /[A-Za-z]:\\Users\\[^\\\s'"]+/i, /DESKTOP-[A-Z0-9]{4,}/];
+const semPII = (t) => !PII_RX.some(rx => rx.test(t));
+ok('privacidade: context.js sem nome de dispositivo pessoal', semPII(ctx));
+ok('privacidade: nenhum caminho pessoal no codigo-fonte da app', semPII(fs.readFileSync(path.join(R, 'tools', 'perf.js'), 'utf8')) && semPII(fs.readFileSync(path.join(R, 'tools', 'live-teams-test.js'), 'utf8')));
+let padroesLocais = []; try { padroesLocais = JSON.parse(fs.readFileSync(path.join(__dirname, 'private-patterns.local.json'), 'utf8')); } catch (e) {}
+ok('privacidade: padroes locais (ficheiro nao rastreado) ausentes do codigo', padroesLocais.every(p => !ctx.includes(p) && !main.includes(p) && !js.includes(p)));
 console.log('\nRESULTADO V10: ' + pass + ' PASS, ' + fail + ' FAIL'); if (fails.length) console.log('Falhas: ' + fails.join(' | '));
 process.exit(fail ? 1 : 0);

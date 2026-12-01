@@ -1,7 +1,7 @@
 # MUSE STUDIO 4.0 NEXUS — M0: Auditoria, Backup e Baseline (2026-11-30 22:59-23:10 -03)
 
 ## Localizacao (verificado ao vivo)
-- Fonte canonico v3.0: ~/muse-studio-build/app3 (WSL) == C:\Users\vinic\Desktop\Desktop\MUSE-STUDIO\app-src (diff: so node_modules a mais no Windows). Git: commit cd590263e81a3fe1e31a9ae025ab811c50a4dd0c (bare ~/muse-studio.git).
+- Fonte canonico v3.0: ~/muse-studio-build/app3 (WSL) == C:\Users\<utilizador>\Desktop\Desktop\MUSE-STUDIO\app-src (diff: so node_modules a mais no Windows). Git: commit cd590263e81a3fe1e31a9ae025ab811c50a4dd0c (bare ~/muse-studio.git).
 - Instalacao: %LOCALAPPDATA%\Programs\Muse Studio (Muse Studio.exe 181 MB). Dados: %APPDATA%\muse-studio\muse-studio.db (52 KB; projects=2, sessions=2, messages=2, settings=13).
 - Ponte: bridge/ no projeto Windows; watcher.js ativo (pid 3827, heartbeat fresco, state idle); servico systemd --user muse-bridge.service.
 - Conta: comunicacao continua via Gadget SDK oficial (musegadget) na conta Muse do utilizador — events.jsonl mostra task_done ok da sessao do Eclipse as 01:40Z.

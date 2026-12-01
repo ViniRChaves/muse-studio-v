@@ -1,7 +1,7 @@
 # Correcao 5.0.1 — Paint a pedir "version.png" (2026-12-01)
 
 ## Sintoma (reportado pelo utilizador com captura)
-- Ao usar a app, o Paint abria com o erro: "C:\Users\vinic\AppData\Local\Programs\Muse Studio Nexus\~version.png nao foi encontrado." Acontecia sempre.
+- Ao usar a app, o Paint abria com o erro: "C:\Users\<utilizador>\AppData\Local\Programs\Muse Studio Nexus\~version.png nao foi encontrado." Acontecia sempre.
 
 ## Causa raiz
 - core/tools.js (Central de Ferramentas): para apresentar a versao de cada programa detetado, corria execFile(exe, ['--version']) sobre TODOS os executaveis — incluindo mspaint.exe. O Paint nao tem modo CLI: interpreta o argumento como um ficheiro para abrir ("--version" -> "version" + ".png"), com a pasta de trabalho da app (instalacao) como base. Resultado: Paint aberto com erro de ficheiro inexistente, em cada deteccao.

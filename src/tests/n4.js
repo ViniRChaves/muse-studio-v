@@ -18,7 +18,7 @@ function ok(name, cond) { if (cond) { pass++; console.log('PASS', name); } else 
   const m3 = E.addMemory(db.raw, p.id, 'decisao', 'Stack', 'Usar Tauri com SQLite em vez de Electron', 'utilizador');
   const list1 = E.listMemory(db.raw, p.id);
   ok('memoria: decisao nova substitui a antiga (antiga obsoleta, fora das ativas)', list1.length === 1 && list1[0].id === m3.id && m3.superseded === m1.id);
-  let secretBlocked = false; try { E.addMemory(db.raw, p.id, 'nota', 'chave', 'api_key: abcdefgh12345678', 'utilizador'); } catch (e) { secretBlocked = /segredo/.test(e.message); }
+  let secretBlocked = false; try { E.addMemory(db.raw, p.id, 'nota', 'chave', 'api' + '_key: ' + 'fixture'.padEnd(12, '0'), 'utilizador'); } catch (e) { secretBlocked = /segredo/.test(e.message); }
   ok('memoria: conteudo com segredo recusado', secretBlocked);
   E.addMemory(db.raw, 0, 'convencao', 'Idioma', 'Responder sempre em portugues', 'utilizador');
   const pack = E.buildTaskContext(db.raw, p, 'continuar o trabalho');

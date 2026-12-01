@@ -1,0 +1,8 @@
+title = "Muse Studio V — gitleaks (regras padrao + Muse Gadget SDK)"
+[extend]
+useDefault = true
+[[rules]]
+id = "muse-gadget-token"
+description = "Token do Muse Gadget SDK (prefixo mgst_)"
+regex = '''mgst_[A-Za-z0-9_\-]{10,}'''
+keywords = ["mgst_"]

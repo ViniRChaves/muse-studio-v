@@ -13,3 +13,37 @@ bridge/heartbeat.json
 .DS_Store
 Thumbs.db
 src/renderer/vendor/
+
+# --- Privacidade e segredos (FOUNDATION) ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+credentials.json
+credentials*.json
+*token*.json
+cookies*.json
+.git-credentials
+.npmrc
+# Bases de dados e dados locais da app
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+checkpoints/
+backups/
+*.bak
+*.backup
+*~
+*.tmp
+# Configuracao local nao rastreada (padroes privados de teste, relatorios)
+*.local.json
+private-patterns.local.json
+gitleaks-report*.json
