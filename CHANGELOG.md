@@ -2,6 +2,26 @@
 
 All notable changes to Muse Studio V are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [6.2.0] — PUBLIC READY · Cross-Platform Edition — 2026-12-01
+
+### Added
+- **Cross-platform distributions**: self-contained packages built by CI — Windows installer (NSIS) + Portable ZIP, macOS DMG + ZIP (Apple Silicon and Intel), Linux AppImage + DEB + tar.gz. Honest support levels in `docs/PLATFORM_SUPPORT.md` (Windows supported; macOS and Linux experimental). Builds are unsigned.
+- **Platform Adapter** (`src/core/platform.js`): per-OS paths, data folders, shells and bridge detection; the author's machine path is now only a legacy fallback.
+- **Setup Wizard**: six first-run steps (platform, Muse connection or Explore Mode, first project, quick preferences) in PT/EN/ES.
+- **Explore Mode**: the full local workspace with no Muse account, clearly badged in the UI.
+- **Agent Review Center**: per-file checkpoint diffs, integrity verification and per-file restore.
+- **Connection Doctor**: platform, data folder, disk, bridge and watcher checks with a concrete fix per failure.
+- **Update Center**: checks the latest GitHub release and links the right package per platform; nothing installs without your action.
+- **Agent Provider Interface**: modular provider registry; the Muse Gadget Adapter is the only implementation.
+- Website redesigned (hero composition, motion system, interactive product showcase, cross-platform section, Download Center) in EN and PT.
+
+### Fixed
+- **CI is green on Windows, macOS and Ubuntu**: the Windows `npm ci` failure (node-gyp vs Visual Studio 18) is fixed by pinning the matrix to windows-2022, and Actions were updated to v5.
+- **CRLF bug**: skill files saved with Windows line endings lost their metadata; the parser now normalizes line endings, with regression tests.
+
+### Tests
+- Suite grew from 44 to 48 files (platform adapter, doctor/updates/checkpoints, provider registry, release contract), all green on the three OSes in CI.
+
 ## [6.1.0] — FOUNDATION — 2026-12-01
 
 ### Changed

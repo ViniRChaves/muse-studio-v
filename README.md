@@ -8,7 +8,7 @@
 
 An independent, open-source desktop IDE with experimental Muse integration, project memory, agentic workflows, and creative tools.
 
-![version](https://img.shields.io/badge/version-6.1.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-47%20files%20green-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
+![version](https://img.shields.io/badge/version-6.2.0-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-47%20files%20green-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
 
 **[Leia em Português (Brasil) →](README.pt-BR.md)**
 
