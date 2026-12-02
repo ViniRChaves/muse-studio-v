@@ -24,7 +24,7 @@ ok('cartao de primeiros passos presente na Home', html.includes('id="firstrun-ca
 ok('primeiros passos: estado persistido (firstrun_done)', app.includes("settingsGet('firstrun_done'") && app.includes("settingsSet('firstrun_done', '1')"));
 ok('primeiros passos: botoes reais (diagnostico/novo/abrir)', app.includes("$('#fr-diag')") && app.includes("$('#fr-new')") && app.includes("$('#fr-open')"));
 const pkg = JSON.parse(fs.readFileSync(path.join(R, 'package.json'), 'utf8'));
-ok('versao do pacote = 6.2.1 (release POLISH & RELIABILITY)', pkg.version === '6.2.1');
+ok('versao do pacote = 6.2.2', pkg.version === '6.2.2');
 ok('DisplayVersion do instalador acompanha o pacote', inst.includes('"DisplayVersion", "' + pkg.version + '"'));
 ok('documentacao de compilacao do instalador existe', fs.existsSync(path.join(ROOT, 'installer', 'README.md')));
 console.log('\nRESULTADO F8: ' + pass + ' PASS, ' + fail + ' FAIL'); if (fails.length) console.log('Falhas: ' + fails.join(' | '));

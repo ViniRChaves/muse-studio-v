@@ -1,6 +1,6 @@
 {
   "name": "muse-studio",
-  "version": "6.2.1",
+  "version": "6.2.2",
   "description": "An independent, open-source desktop IDE with experimental Muse integration, project memory, agentic workflows, and creative tools.",
   "main": "main.js",
   "private": true,

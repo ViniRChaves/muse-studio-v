@@ -2,6 +2,14 @@
 
 All notable changes to Muse Studio V are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [6.2.2] — Patch — 2026-12-01
+
+### Fixed
+- **OBS-001 (intermittent macOS CI failure) resolved**: a measurement race in the bridge crash-recovery test (`src/tests/f3.js`) — the watcher writes the `working` status before spawning the detached child process, and the test photographed the delivery counter before the child's first (and only) delivery was recorded; under load the no-resend comparison read 1 !== 0 with zero resends. Identified with community help (issue #3, log analysis by @001005HS), reproduced locally under CPU load (4 failures in 15 runs, identical signature), and fixed by sequencing the test to wait for the first recorded delivery; the assertion itself is unchanged. Post-fix: 15/15 runs under the same load, full suite green, CI green on all three platforms in two consecutive attempts.
+
+### Notes
+- No product code changed in this release; it exists so the published packages bundle the corrected test suite and the public record matches the repository. Platform status is unchanged from 6.2.1 (the macOS Intel build remains queued in GitHub CI and attaches automatically when built).
+
 ## [6.2.1] — POLISH & RELIABILITY — 2026-12-01
 
 ### Fixed

@@ -8,7 +8,7 @@
 
 Uma IDE desktop independente e de código aberto, com integração experimental à Muse, memória de projeto, fluxos de trabalho agênticos e ferramentas criativas.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-6.2.1-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![testes](https://img.shields.io/badge/testes-54%20arquivos%20verdes-1D9E57) ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-F0F0F2)
+![versão](https://img.shields.io/badge/vers%C3%A3o-6.2.2-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![testes](https://img.shields.io/badge/testes-54%20arquivos%20verdes-1D9E57) ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-F0F0F2)
 
 </div>
 
@@ -26,7 +26,7 @@ O projeto nasceu como ferramenta pessoal e foi reconstruído ao longo de várias
 
 A atualização **PUBLIC READY (6.2.0)** torna o projeto instalável por qualquer pessoa: matriz de CI em três sistemas, Platform Adapter, instaladores e pacotes autossuficientes para Windows, macOS e Linux, Assistente de Configuração na primeira execução, Modo Explorar sem conta Muse, Centro de Revisão do Agente para diferenças e restauro por arquivo, Connection Doctor, Update Center e uma Agent Provider Interface modular com o Muse Gadget Adapter como única implementação. O suporte por plataforma está declarado honestamente em [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) — uma compilação gerada nunca é apresentada como plataforma validada.
 
-A atualização **POLISH & RELIABILITY (6.2.1)** não acrescenta funcionalidades: é uma release de auditoria e reparação integral. Os pacotes da 6.2.0 saíram sem o frontend Monaco/xterm (defeito de empacotamento); a 6.2.1 gera esses ficheiros a partir de dependências fixadas e acrescenta um Release Integrity Gate permanente que executa a aplicação empacotada antes de qualquer publicação. Corrige também a recuperação de respostas da ponte (respostas atrasadas são recuperadas, as tarefas nunca são reenviadas), um travamento no encerramento com terminais abertos, o reaparecimento de rascunhos enviados, tabelas Markdown, o layout em janelas pequenas e uma série de vazamentos de recursos. O rasto completo da auditoria está em [`docs/qa/`](docs/qa/).
+A atualização **POLISH & RELIABILITY (6.2.1)** não acrescenta funcionalidades: é uma release de auditoria e reparação integral. Os pacotes da 6.2.0 saíram sem o frontend Monaco/xterm (defeito de empacotamento); a 6.2.1 gera esses ficheiros a partir de dependências fixadas e acrescenta um Release Integrity Gate permanente que executa a aplicação empacotada antes de qualquer publicação. Corrige também a recuperação de respostas da ponte (respostas atrasadas são recuperadas, as tarefas nunca são reenviadas), um travamento no encerramento com terminais abertos, o reaparecimento de rascunhos enviados, tabelas Markdown, o layout em janelas pequenas e uma série de vazamentos de recursos. O rasto completo da auditoria está em [`docs/qa/`](docs/qa/). A **6.2.2** é uma release de correção sobre ela: resolve a única observação aberta dessa auditoria (OBS-001, uma falha intermitente da CI do macOS — uma corrida de medição no teste de recuperação pós-crash da ponte, identificada com ajuda da comunidade na issue #3); nenhum código de produto mudou.
 
 ## Funcionalidades
 

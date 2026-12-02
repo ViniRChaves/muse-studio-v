@@ -8,7 +8,7 @@
 
 An independent, open-source desktop IDE with experimental Muse integration, project memory, agentic workflows, and creative tools.
 
-![version](https://img.shields.io/badge/version-6.2.1-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-54%20files%20green-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
+![version](https://img.shields.io/badge/version-6.2.2-6899ED) ![Electron](https://img.shields.io/badge/Electron-45.5.0-47848F) ![tests](https://img.shields.io/badge/tests-54%20files%20green-1D9E57) ![license](https://img.shields.io/badge/license-MIT-F0F0F2)
 
 **[Leia em Português (Brasil) →](README.pt-BR.md)**
 
@@ -28,7 +28,7 @@ The project started as a personal tool and was rebuilt over several generations 
 
 The **PUBLIC READY update (6.2.0)** makes the project installable by anyone: a three-OS CI matrix, a Platform Adapter, self-contained installers and packages for Windows, macOS and Linux, a first-run Setup Wizard, an Explore Mode that needs no Muse account, an Agent Review Center for checkpoint diffs and per-file restore, a Connection Doctor, an Update Center, and a modular Agent Provider Interface with the Muse Gadget Adapter as its only implementation. Platform support is stated honestly in [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) — a generated build is never presented as a validated platform.
 
-The **POLISH & RELIABILITY update (6.2.1)** adds no features: it is a full audit-and-repair release. The 6.2.0 packages shipped without the Monaco/xterm frontend (a packaging defect); 6.2.1 generates those files from pinned dependencies and adds a permanent Release Integrity Gate that runs the packaged app before any release can publish. It also fixes bridge reply recovery (late replies are recovered, tasks are never resent), a shutdown hang with terminals open, chat draft resurrection, Markdown tables, small-window layout, and a series of resource leaks. The complete audit trail lives in [`docs/qa/`](docs/qa/).
+The **POLISH & RELIABILITY update (6.2.1)** adds no features: it is a full audit-and-repair release. The 6.2.0 packages shipped without the Monaco/xterm frontend (a packaging defect); 6.2.1 generates those files from pinned dependencies and adds a permanent Release Integrity Gate that runs the packaged app before any release can publish. It also fixes bridge reply recovery (late replies are recovered, tasks are never resent), a shutdown hang with terminals open, chat draft resurrection, Markdown tables, small-window layout, and a series of resource leaks. The complete audit trail lives in [`docs/qa/`](docs/qa/). **6.2.2** is a patch release on top of it: it resolves the one open observation from that audit (OBS-001, an intermittent macOS CI failure — a measurement race in the bridge crash-recovery test, identified with community help in issue #3); no product code changed.
 
 ## Features
 
