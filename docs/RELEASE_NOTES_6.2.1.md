@@ -10,7 +10,7 @@ The 6.2.0 public packages shipped **without the Monaco editor and the xterm term
 
 ## What was fixed
 
-- **Packaging (P0)**: complete distributions on all platforms, verified by the new integrity gate.
+- **Packaging (P0)**: the distribution defect is fixed and every published package is verified by the new integrity gate. **macOS Intel packages are still in the GitHub CI queue** (runner capacity) and will be attached to this release when that build finishes — every other platform listed below is complete.
 - **Bridge reliability**: if the Muse reply stream fails mid-task, the late reply is recovered through the official subscription interface — the task is never resent — or the task ends in an honest "uncertain" state with clear guidance instead of a raw error.
 - **Shutdown**: closing the app with terminals open no longer hangs or leaves orphaned processes (20-cycle battery: 0 errors, 0 residual processes, no memory growth).
 - **Editor**: emergency fallback activates on every Monaco failure with content preserved and a working retry; model collisions that broke file opening after tab restore are fixed; models are disposed correctly (no accumulation across projects).
@@ -24,7 +24,8 @@ The 6.2.0 public packages shipped **without the Monaco editor and the xterm term
 | Platform | Status |
 |---|---|
 | Windows 10/11 x64 | **Supported** — validated end to end, Muse integration via WSL2 |
-| macOS (Apple Silicon / Intel) | **Experimental** — CI-built and content-verified by the integrity gate; not yet run on a real Mac |
+| macOS Apple Silicon | **Experimental** — CI-built and content-verified by the integrity gate; not yet run on a real Mac |
+| macOS Intel | **Pending** — build still queued in GitHub CI (runner capacity); the packages attach to this release automatically when built |
 | Linux x86_64 | **Experimental** — CI-built and content-verified; suite green; GUI not run in the build environment |
 
 Builds are **not code-signed**: Windows SmartScreen and macOS Gatekeeper warn on first launch. Full matrix: `docs/PLATFORM_SUPPORT.md`. Gadget SDK posture: `docs/GADGET_SDK_COMPLIANCE.md`.

@@ -552,7 +552,7 @@ OPEN -> FIXED -> RETESTED. Evidence is real (CDP runs on the installed
   true Windows-Node execution was this reproduction.
 - Status: FIXED (Cycle 3, release phase). SRC is now
   path.dirname(__dirname). Full suite green after the fix
-  (54 files). Awaiting CI confirmation on the pushed commit.
+  (54 files). CI CONFIRMED on the pushed commit 9f16a254: run 46769968633 SUCCESS (ubuntu-latest, windows-2022, macos-latest all green) + secret-scan success. Tag v6.2.1 created on that commit; release published 2026-12-01 with the gates green in the pipeline (Windows functional gate PASS on the packaged app) and installed and validated on the author's PC (see FINAL_REPORT).
 
 ## OBS-001 - Intermittent macOS suite failure (not a 6.2.1 regression)
 - GitHub CI run 46766385896: the macos-latest job failed at the

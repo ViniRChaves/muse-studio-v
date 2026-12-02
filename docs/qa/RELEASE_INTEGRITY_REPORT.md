@@ -68,3 +68,44 @@ builds the installer/archive (win-unpacked, linux-unpacked,
 macOS .app bundle). Installers themselves (NSIS/DMG/DEB/
 AppImage) are containers of that same tree; the Windows
 functional gate additionally executes the built executable.
+
+
+## Release-phase results — v6.2.1 (2026-12-01)
+
+- CI on the tagged commit 9f16a254: SUCCESS on ubuntu-latest,
+  windows-2022 and macos-latest; secret-scan SUCCESS.
+- Release pipeline (run 46770501179):
+  - Attempt 1: build-windows SUCCESS (suite + build + structural
+    gate + FUNCTIONAL gate on the packaged app), build-linux
+    SUCCESS (suite + build + structural gate), build-macos-arm64
+    FAILED at the suite step (intermittent failure, OBS-001 —
+    identical code passed the CI macOS job minutes earlier),
+    build-macos-x64 queued (macos-13 runner capacity).
+  - The run was cancelled and the failed jobs re-run (attempt 2):
+    build-macos-arm64 SUCCESS, publish-assets SUCCESS.
+  - build-macos-x64 remains queued at publication time; its
+    assets attach automatically when a runner is assigned (the
+    same pattern as 6.2.0, whose release also shipped without
+    Intel assets initially). The website states this openly.
+- Published release v6.2.1 (2026-12-02T00:32:42Z): 11 assets —
+  Windows Setup (SHA-256 9913553d...7449), Windows Portable ZIP,
+  Linux AppImage/DEB/tar.gz, macOS arm64 DMG/ZIP, SHA256SUMS for
+  all three platforms and SBOM.spdx.json (SPDX-2.3, generated
+  from src/package-lock.json; 17 packages incl. monaco-editor
+  and the xterm packages). The published SHA256SUMS-windows.txt
+  matches the API-reported asset digests exactly.
+- Real installation (author's PC, 2026-12-01): previous install
+  and user data backed up first (rollback copy preserved);
+  Setup downloaded from the PUBLIC release and its SHA-256
+  verified against the published sums before installing;
+  installer exit 0; registry DisplayVersion 6.2.1; installed
+  package.json 6.2.1; renderer/vendor present in the installed
+  app (monaco loader + xterm). Functional gate against the
+  INSTALLED executable: 10/10 PASS. Real-profile launch: opens
+  with the existing project registry intact, quits cleanly,
+  0 residual processes. The Null Signal project was never opened
+  or modified.
+- The 6.2.0 release page now carries a FIXED note pointing to
+  v6.2.1 (original warning preserved for the record), and the
+  website Download Center banner was removed only after the
+  corrected distribution was published and validated.

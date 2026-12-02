@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse Studio V 6.2.1 — QA Dashboard (POLISH &amp; RELIABILITY)</title>
+<style>
+body{font-family:system-ui,Segoe UI,Roboto,sans-serif;margin:0;background:#0f1115;color:#e6e9ee}
+header{padding:28px 32px 8px}h1{font-size:1.5rem;margin:0 0 6px}h2{font-size:1.05rem;margin:26px 0 10px;color:#9fd0ff}
+.sub{color:#9aa4b2}.wrap{max-width:980px;margin:0 auto;padding:0 32px 40px}
+.cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.card{background:#171b22;border:1px solid #262c36;border-radius:10px;padding:14px 16px;min-width:150px;flex:1}
+.card b{display:block;font-size:1.35rem}.card span{color:#9aa4b2;font-size:.85rem}
+.ok{color:#4ade80}.warn{color:#fbbf24}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #262c36;padding:7px 8px;text-align:left;vertical-align:top}
+th{color:#9aa4b2;font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;border:1px solid #2f6b45;color:#4ade80}
+.pill.p0{border-color:#7f1d1d;color:#f87171}.pill.p1{border-color:#92400e;color:#fbbf24}.pill.p2{border-color:#334155;color:#93c5fd}.pill.p3{border-color:#334155;color:#9aa4b2}
+footer{color:#9aa4b2;font-size:.8rem;margin-top:30px}
+a{color:#9fd0ff}
+</style></head><body><div class="wrap">
+<header><h1>Muse Studio V 6.2.1 — QA Dashboard</h1>
+<div class="sub">POLISH &amp; RELIABILITY audit · initial version 6.2.0 · final version 6.2.1 · static audit artifact (not part of the application)</div></header>
+<div class="cards">
+<div class="card"><b>16</b><span>bugs found</span></div>
+<div class="card"><b class="ok">16</b><span>bugs fixed</span></div>
+<div class="card"><b>0</b><span>known P0/P1 open</span></div>
+<div class="card"><b>54</b><span>test files, all green</span></div>
+<div class="card"><b>20/20</b><span>open/close cycles, 0 errors</span></div>
+<div class="card"><b>0</b><span>residual processes after</span></div>
+</div>
+<h2>Bug register (all fixed; details in BUG_REGISTER.md)</h2>
+<table><tr><th>ID</th><th>Severity</th><th>Summary</th><th>Status</th></tr>
+<tr><td>BUG-001</td><td><span class="pill p1">P1</span></td><td>Bridge reply-stream failure surfaced raw; no late-reply recovery, no honest uncertain state</td><td><span class="pill">FIXED + deployed</span></td></tr>
+<tr><td>BUG-002</td><td><span class="pill p3">P3</span></td><td>Full-restore modals did not warn that newer files are removed</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-003</td><td><span class="pill p3">P3</span></td><td>Template name sanitisation happened silently</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-004</td><td><span class="pill p0">P0 release</span></td><td>Public 6.2.0 packages shipped without renderer/vendor (Monaco/xterm) — git-ignored build output never generated in CI</td><td><span class="pill">FIXED (generated at build time)</span></td></tr>
+<tr><td>BUG-005</td><td><span class="pill p2">P2</span></td><td>Emergency editor never appeared on the Monaco catch path</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-006</td><td><span class="pill p3">P3</span></td><td>Markdown renderer lacked tables and ordered lists</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-008</td><td><span class="pill p2">P2</span></td><td>Chat send could clear the composer/draft incorrectly on failure or mid-send typing</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-009</td><td><span class="pill p2">P2</span></td><td>PTY tab created a backend session before checking xterm assets; orphan session on failure</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-010</td><td><span class="pill p3">P3</span></td><td>At 800x600 the center pane was crushed to 78 px</td><td><span class="pill">FIXED (narrow mode)</span></td></tr>
+<tr><td>BUG-011</td><td><span class="pill p2">P2</span></td><td>Window close hung indefinitely with a PTY open (ConPTY teardown during shutdown)</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-012</td><td><span class="pill p2">P2</span></td><td>Monaco model URI collision when reopening projects (relative paths)</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-013</td><td><span class="pill p3">P3</span></td><td>Monaco models leaked on project switch / goHome</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-014</td><td><span class="pill p3">P3</span></td><td>Sprite animation interval leaked between assets</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-015</td><td><span class="pill p2">P2</span></td><td>Split-view edits were silently lost on save</td><td><span class="pill">FIXED</span></td></tr>
+<tr><td>BUG-016</td><td><span class="pill p1">P1</span></td><td>gen-vendor path regex broke postinstall on Windows Node (found by CI)</td><td><span class="pill">FIXED + CI green</span></td></tr>
+<tr><td>OBS-001</td><td><span class="pill p3">observation</span></td><td>Intermittent macOS CI suite failure; identical code passes on re-run. Not reproduced locally; kept open as an observation, not counted as a product bug</td><td><span class="pill p2">UNDER OBSERVATION</span></td></tr>
+</table>
+<h2>Reliability evidence</h2>
+<table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>20-cycle open/close battery (isolated profile)</td><td>20/20 cycles, 0 errors, graceful exit every cycle (~1.0 s), 0 residual processes; idle RAM settled 397-448 MB with no growth trend</td></tr>
+<tr><td>30-minute soak (Monaco + PTY open)</td><td>15 samples / 2 min; process count constant (9); working set declined 641 MB to a ~250 MB plateau; exit clean, 0 residuals</td></tr>
+<tr><td>Shutdown with PTY open (BUG-011 scenario)</td><td>Before: hang, 5 processes / ~340 MB left. After: full exit, 0 processes</td></tr>
+<tr><td>Bridge fault injection (qa2)</td><td>10/10: late reply recovered without resending; silence yields the honest uncertain state; resubscription recovers; normal path untouched</td></tr>
+<tr><td>Release Integrity Gate</td><td>Structural verifier passes the full tree and fails the vendor-less tree (16 items). Functional gate 10/10 on the dev rig, in CI on the packaged Windows app, and on the installed 6.2.1</td></tr>
+<tr><td>Security</td><td>gitleaks full history: 3 findings, all pre-existing planted fake fixtures in tests. XSS battery passes (escape-first renderer). GitHub Secret Scanning + Push Protection on</td></tr>
+</table>
+<h2>Platforms (vocabulary kept distinct)</h2>
+<table><tr><th>Platform</th><th>Built</th><th>Artifact-inspected</th><th>Automated tests</th><th>Executed</th><th>Real-user validated</th></tr>
+<tr><td>Windows x64</td><td>Yes</td><td>Yes (gate)</td><td>Yes</td><td>Yes (gate + install)</td><td>Yes (author PC install)</td></tr>
+<tr><td>macOS arm64</td><td>Yes</td><td>Yes (gate)</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>macOS x64</td><td>Queued (CI capacity)</td><td>—</td><td>Suite runs in CI job</td><td>No</td><td>No</td></tr>
+<tr><td>Linux x64</td><td>Yes</td><td>Yes (gate)</td><td>Yes</td><td>No</td><td>No</td></tr>
+</table>
+<h2>Release</h2>
+<table><tr><th>Item</th><th>Detail</th></tr>
+<tr><td>GitHub release</td><td><a href="https://github.com/ViniRChaves/muse-studio-v/releases/tag/v6.2.1">v6.2.1</a> — 11 assets, SHA-256 checksums, SBOM (SPDX-2.3)</td></tr>
+<tr><td>Windows Setup SHA-256</td><td>9913553d10297b1d2a7c00b369bdca977050d028fc052c37ec3ae75b0a8d7449</td></tr>
+<tr><td>CI (tagged commit 9f16a254)</td><td>Success on Windows, macOS, Ubuntu; secret-scan success</td></tr>
+<tr><td>Installation</td><td>Installed on the author PC from the public release after checksum verification; previous install + user data preserved as rollback</td></tr>
+</table>
+<footer>Generated for the POLISH &amp; RELIABILITY mission. Full evidence: docs/qa/ reports in the repository. Numbers are measured values from the audit runs, not estimates.</footer>
+</div></body></html>
