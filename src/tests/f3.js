@@ -85,11 +85,20 @@ async function waitFor(fn, timeoutMs, label) { const t0 = Date.now(); while (Dat
     // 8) recuperacao pos-crash sem reenvio
     const tE = client.sendTask({ projectKey: 's2', prompt: 'DEMORA8000 crash', timeoutSec: 30 });
     await waitFor(() => client.taskStatus(tE.id) && client.taskStatus(tE.id).state === 'working', 8000, 'tE working');
+    // OBS-001 (resolvida): o estado 'working' e escrito ANTES do spawn do
+    // musegadget (bridge-watcher.js) e o filho destacado so regista a chamada
+    // quando o seu Node arranca; fotografar a contagem aqui corria com esse
+    // arranque e, sob carga, a chamada aterrava depois do kill sem qualquer
+    // reenvio (1 !== 0) — foi a falha intermitente da CI do macOS. Esperar
+    // pela primeira (e unica) entrega registada torna a comparacao exacta:
+    // 1 entrega antes do crash; depois da recuperacao tem de continuar 1.
+    await waitFor(() => callsFor('crash') === 1, 8000, 'fake crash iniciado');
     const callsAntes = callsFor('crash');
     watcher.kill('SIGKILL');
     await sleep(600);
     watcher = spawn(process.execPath, [path.join(bdir, 'bridge-watcher.js')], { env, stdio: 'ignore' });
     const rE = await waitFor(() => client.getReply(tE.id), 10000, 'resposta tE');
+    console.log('crash calls antes/depois: ' + callsAntes + '/' + callsFor('crash'));
     ok('crash: tarefa marcada interrompida, sem reenvio', rE.interrupted === true && client.taskStatus(tE.id).state === 'interrupted' && callsFor('crash') === callsAntes);
     // 9) observabilidade
     const stats = client.stats();
