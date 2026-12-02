@@ -563,3 +563,23 @@ OPEN -> FIXED -> RETESTED. Evidence is real (CDP runs on the installed
   fs-watch timing assertion in n7). It remains under
   observation and is NOT closed; it does not reproduce on
   demand on Linux or Windows.
+- RESOLVED 2026-12-01 (post-release, commit 888d2609): identified by
+  @001005HS on issue #3 from the failed jobs' logs — all three
+  failures were the same F3 assertion ("crash: tarefa marcada
+  interrompida, sem reenvio", 13 PASS / 1 FAIL). Root cause
+  confirmed in code and by reproduction: bridge-watcher.js writes
+  the 'working' status (line 147) BEFORE spawning the detached
+  musegadget child (line 150), and the child records its delivery
+  only when its Node starts; the test photographed the delivery
+  counter right after seeing 'working', and under load the
+  (single) delivery record landed after the watcher kill, so the
+  no-resend comparison read 1 !== 0 — with zero resends in every
+  case. The product behavior was correct; the measurement raced.
+  Reproduced locally under CPU load pre-fix: 4 failures in 15
+  runs, identical signature. Fix (src/tests/f3.js only): wait
+  until the first (and only) delivery is recorded before the
+  kill; the final assertion is unchanged and now compares
+  exactly 1 === 1 after recovery. Post-fix validation: 15/15
+  runs pass under the same load; GitHub CI run 46791862171 green
+  on all three OS jobs in two consecutive attempts. The
+  ci-diag2 diagnostic branch was deleted after the diagnosis.
